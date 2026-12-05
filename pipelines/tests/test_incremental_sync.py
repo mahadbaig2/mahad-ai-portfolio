@@ -256,6 +256,7 @@ async def test_unpublish_and_delete_events(sync_environment) -> None:
 
 @pytest.mark.asyncio
 async def test_published_case_studies_are_retrievable_with_portfolio_citations(sync_environment) -> None:
+    from apps.api.services.lexical_retrieval import LexicalRetrievalService
     from apps.api.services.retrieval_service import RetrievalService
     from pipelines.ingestion.external_ingestor import load_published_case_studies
 
@@ -278,3 +279,11 @@ async def test_published_case_studies_are_retrievable_with_portfolio_citations(s
     assert {chunk.canonical_url for chunk in evidence.citations} == {
         f"/work/{doc.slug}" for doc in documents
     }
+
+
+    lexical = LexicalRetrievalService(sync_environment["session"])
+    archive_query = await lexical.retrieve(
+        "historical WhatsApp archive", project_slug="alder-legal", top_k=1,
+    )
+    assert len(archive_query.citations) == 1
+    assert "entire historical WhatsApp archive" in archive_query.citations[0].content

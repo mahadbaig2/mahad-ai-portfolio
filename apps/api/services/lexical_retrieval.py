@@ -73,7 +73,7 @@ class LexicalRetrievalService:
         average_length = max(sum(lengths) / len(lengths), 1.0)
         document_frequency = Counter(term for counts in corpus for term in counts)
 
-        ranked: list[tuple[float, DocumentChunk]] = []
+        ranked: list[tuple[float, float, DocumentChunk]] = []
         for chunk, counts, length in zip(chunks, corpus, lengths, strict=True):
             bm25 = 0.0
             for term in query_terms:
@@ -81,15 +81,17 @@ class LexicalRetrievalService:
                 if frequency:
                     idf = math.log1p((len(chunks) - document_frequency[term] + 0.5) / (document_frequency[term] + 0.5))
                     bm25 += idf * frequency * 2.2 / (frequency + 1.2 * (0.25 + 0.75 * length / average_length))
+            # A known project provides an acceptance floor, while BM25 still
+            # determines which passages from that project enter the prompt.
             score = 0.9 if project_slug else bm25 / (bm25 + 1.0)
             if score >= score_threshold:
-                ranked.append((score, chunk))
+                ranked.append((bm25, score, chunk))
         ranked.sort(key=lambda item: item[0], reverse=True)
 
         citations: list[GroundedCitation] = []
         seen_hashes: set[str] = set()
         selected_tokens = 0
-        for score, chunk in ranked[:top_k]:
+        for _, score, chunk in ranked[:top_k]:
             if chunk.chunk_hash in seen_hashes or len(citations) >= max_chunks:
                 continue
             if citations and selected_tokens + chunk.token_count > max_tokens:
