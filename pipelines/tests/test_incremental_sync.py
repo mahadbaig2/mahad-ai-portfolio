@@ -252,3 +252,29 @@ async def test_unpublish_and_delete_events(sync_environment) -> None:
         select(SourceDocument).where(SourceDocument.sanity_id == "project-lifecycle")
     )
     assert doc_after_del.scalar_one_or_none() is None
+
+
+@pytest.mark.asyncio
+async def test_published_case_studies_are_retrievable_with_portfolio_citations(sync_environment) -> None:
+    from apps.api.services.retrieval_service import RetrievalService
+    from pipelines.ingestion.external_ingestor import load_published_case_studies
+
+    documents = load_published_case_studies()
+    assert {doc.slug for doc in documents} == {
+        "alder-legal", "busyfile", "lispine-healthcare-website", "aurus-books",
+    }
+
+    synchronizer = sync_environment["synchronizer"]
+    provider = sync_environment["vector_provider"]
+    for doc in documents:
+        assert len(doc.sections) > 10
+        first = await synchronizer.handle_event("publish", doc)
+        repeat = await synchronizer.handle_event("publish", doc)
+        assert first.vectors_upserted > 0
+        assert repeat.vectors_upserted == 0
+
+    retrieval = RetrievalService(sync_environment["session"], provider, sync_environment["embedder"])
+    evidence = await retrieval.retrieve("Published case studies", top_k=100, max_chunks=100, max_tokens=10000)
+    assert {chunk.canonical_url for chunk in evidence.citations} == {
+        f"/work/{doc.slug}" for doc in documents
+    }

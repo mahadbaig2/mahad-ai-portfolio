@@ -3,14 +3,16 @@ import Link from "next/link";
 import { Metadata } from "next";
 import {
   ArrowUpRight,
-  FlaskConical,
   CheckCircle2,
   AlertTriangle,
-  HelpCircle,
   Terminal,
   Github,
-  Layers,
 } from "lucide-react";
+
+import { getProject, getProjects } from "@/lib/sanity/loadData";
+import { PROJECTS } from "@/lib/data";
+import { SHOWCASE } from "@/lib/showcase";
+import caseStudies from "@/content/medium-case-studies.json";
 
 export const metadata: Metadata = {
   title: "Playground & Lab Experiments | Mirza Mahad Baig // AI Product Engineer",
@@ -108,71 +110,58 @@ const EXPERIMENTS: Experiment[] = [
   },
 ];
 
-export default function PlaygroundPage() {
+export default async function PlaygroundPage() {
+  const [cmsProjects, assistantProject] = await Promise.all([
+    getProjects(),
+    getProject("talk-to-mahad"),
+  ]);
+  const caseStudySlugs = new Set(caseStudies.map((study) => study.slug));
+  const projects = new Map<string, { slug: string; title: string; description: string }>();
+
+  for (const project of [...(assistantProject ? [assistantProject] : []), ...cmsProjects, ...PROJECTS]) {
+    if (!caseStudySlugs.has(project.slug) && !projects.has(project.slug)) {
+      projects.set(project.slug, {
+        slug: project.slug,
+        title: project.title,
+        description: project.tagline || project.summary,
+      });
+    }
+  }
+  for (const project of SHOWCASE) {
+    const { slug, title, line } = project;
+    if (slug && !caseStudySlugs.has(slug) && !projects.has(slug)) {
+      projects.set(slug, { slug, title, description: line });
+    }
+  }
+
   return (
     <div className="w-full bg-background text-on-surface">
-      {/* Top Subheader Metrics Strip */}
-      <div className="w-full bg-surface-container border-b-[1.5px] border-primary px-6 py-2 flex flex-wrap justify-between items-center font-mono text-xs text-on-surface-variant overflow-x-auto gap-4">
-        <div className="flex items-center gap-3">
-          <span className="font-bold text-primary">SECTION: 004 // LAB & R&D PROTOTYPES</span>
-          <span>·</span>
-          <span>DIR: /EXPERIMENTS/PROTOTYPES</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span>COORDS: 33.6844° N, 73.0479° E</span>
-          <span>·</span>
-          <span className="text-secondary font-bold">STATUS: UNCONSTRAINED</span>
-        </div>
-      </div>
+      <div className="mx-auto max-w-6xl space-y-14 px-6 py-12 sm:px-8 sm:py-20">
+        <header className="max-w-2xl">
+          <h1 className="font-headline text-4xl font-black tracking-tight text-primary sm:text-6xl">Playground</h1>
+          <p className="mt-4 text-lg leading-relaxed text-on-surface-variant">
+            Projects, prototypes, and experiments in product design, engineering, and applied AI.
+          </p>
+        </header>
 
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-8 py-10 sm:py-16 space-y-16">
-        {/* ========================================================================= */}
-        {/* HERO SECTION                                                              */}
-        {/* ========================================================================= */}
-        <section className="border-2 border-primary bg-surface-container-lowest p-6 sm:p-10 stamp-shadow">
-          <div className="max-w-4xl mb-8">
-            <div className="font-mono text-xs font-bold text-secondary uppercase tracking-widest mb-3 flex items-center gap-2">
-              <FlaskConical className="h-4 w-4 text-secondary" />
-              <span>APPLIED R&D & TECHNICAL EXPLORATIONS</span>
-            </div>
-            <h1 className="font-headline text-3xl sm:text-5xl lg:text-6xl font-black text-primary uppercase tracking-tight leading-none mb-4">
-              Small Builds.
-              <br />
-              Unfinished Ideas.
-              <br />
-              Useful Experiments.
-            </h1>
-            <p className="font-sans text-base sm:text-lg text-on-surface-variant border-l-4 border-tertiary-container pl-4 py-1 leading-relaxed">
-              Experiments where I test a product interaction, architecture, model, workflow, or technical assumption. No polished theater—each entry records what worked, what failed, and what to test next.
-            </p>
-          </div>
-
-          {/* Lab Metadata Ticker */}
-          <div className="grid grid-cols-1 md:grid-cols-3 border-2 border-primary divide-y md:divide-y-0 md:divide-x-2 divide-primary bg-surface-container-low font-mono text-xs">
-            <div className="p-4 flex items-center justify-between">
-              <span className="text-outline uppercase">TOTAL LOGGED:</span>
-              <span className="font-bold text-primary">04 ARCHIVED</span>
-            </div>
-            <div className="p-4 flex items-center justify-between">
-              <span className="text-outline uppercase">RUNTIME ENVIRONMENT:</span>
-              <span className="font-bold text-primary">CPU / FASTAPI / ONNX</span>
-            </div>
-            <div className="p-4 flex items-center justify-between">
-              <span className="text-outline uppercase">ACCURACY STANDARD:</span>
-              <span className="font-bold text-secondary">VERIFIED EVIDENCE</span>
-            </div>
+        <section aria-labelledby="projects">
+          <h2 id="projects" className="mb-5 border-b border-primary pb-3 font-headline text-2xl font-bold text-primary">Projects</h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from(projects.values(), (project) => (
+              <article key={project.slug} className="flex flex-col gap-2 border border-outline-variant bg-surface-container-lowest p-5">
+                <h3 className="font-headline text-xl font-bold text-primary">
+                  <Link href={`/work/${project.slug}`} className="inline-flex items-center gap-2 underline-offset-4 hover:underline">
+                    {project.title} <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  </Link>
+                </h3>
+                {project.description && <p className="text-sm text-on-surface-variant">{project.description}</p>}
+              </article>
+            ))}
           </div>
         </section>
 
-        {/* ========================================================================= */}
-        {/* EXPERIMENTS SPECIMEN CARDS                                                */}
-        {/* ========================================================================= */}
-        <section className="space-y-10">
-          <div className="flex items-center justify-between border-b-2 border-primary pb-3 font-mono text-xs">
-            <span className="font-bold text-primary uppercase">LOGGED EXPERIMENTS ({EXPERIMENTS.length})</span>
-            <span className="text-on-surface-variant">PROTOCOL: HONEST FAILURE LABELS</span>
-          </div>
-
+        <section aria-labelledby="experiments" className="space-y-6">
+          <h2 id="experiments" className="border-b border-primary pb-3 font-headline text-2xl font-bold text-primary">Experiments</h2>
           <div className="grid grid-cols-1 gap-10">
             {EXPERIMENTS.map((exp) => (
               <article
@@ -196,9 +185,9 @@ export default function PlaygroundPage() {
                 {/* Card Main Body */}
                 <div className="p-6 sm:p-8 space-y-6">
                   <div>
-                    <h2 className="font-headline text-2xl sm:text-3xl font-black uppercase text-primary mb-3">
+                    <h3 className="font-headline text-2xl sm:text-3xl font-black uppercase text-primary mb-3">
                       {exp.title}
-                    </h2>
+                    </h3>
                   </div>
 
                   {/* Hypothesis Box */}

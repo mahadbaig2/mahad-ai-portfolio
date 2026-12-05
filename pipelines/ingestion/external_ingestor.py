@@ -18,17 +18,24 @@ Usage:
 
 import hashlib
 import io
+import json
 import logging
 import re
 import time
+from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import feedparser
 import httpx
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
 from apps.api.core.config import get_settings
-from pipelines.ingestion.contracts import DocumentSection, NormalizedDocument, SectionType
+from pipelines.ingestion.contracts import (
+    DocumentSection,
+    NormalizedDocument,
+    SectionType,
+)
 
 logger = logging.getLogger("ingestion.external")
 
@@ -280,7 +287,66 @@ def _fetch_github_profile(username: str, label: str) -> list[NormalizedDocument]
 # Medium RSS ingestor
 # ---------------------------------------------------------------------------
 
-def _fetch_medium_rss(feed_url: str, label: str) -> list[NormalizedDocument]:
+_CASE_STUDIES_PATH = (
+    Path(__file__).resolve().parents[2] / "apps/web/content/medium-case-studies.json"
+)
+
+
+def load_published_case_studies() -> list[NormalizedDocument]:
+    """Read the same complete article bodies served by the Work pages."""
+    studies = json.loads(_CASE_STUDIES_PATH.read_text(encoding="utf-8"))
+    if not studies:
+        raise ValueError("The published case study snapshot is empty.")
+
+    documents = []
+    for study in studies:
+        title = study["title"]
+        slug = study["slug"]
+        sections = []
+        heading_path = [title]
+        body = BeautifulSoup(study["html"], "html.parser")
+        for node in body.find_all(recursive=False):
+            if not isinstance(node, Tag):
+                continue
+            if node.name in ("h2", "h3"):
+                parent_depth = 1 if node.name == "h2" else 2
+                heading_path = [*heading_path[:parent_depth], node.get_text().strip()]
+            if node.name == "ul":
+                content = "\n".join(f"- {item.get_text()}" for item in node.find_all("li"))
+                section_type = SectionType.LIST
+            else:
+                content = node.get_text().strip()
+                section_type = SectionType.PROSE
+            if content:
+                sections.append(DocumentSection(
+                    heading=heading_path[-1],
+                    heading_level=len(heading_path),
+                    heading_path=heading_path,
+                    content=content,
+                    section_type=section_type,
+                ))
+
+        canonical_url = f"/work/{slug}"
+        document = _make_doc(
+            source_id=study["legacySourceId"],
+            title=title,
+            canonical_url=canonical_url,
+            sections=sections,
+            source_type="medium_case_study",
+            label="Published case studies",
+            extra_metadata={"published": study["published"], "original_url": study["sourceUrl"]},
+        )
+        documents.append(document.model_copy(update={
+            "document_type": "caseStudy",
+            "slug": slug,
+            "content_hash": _content_hash(document.sanity_id, f"{canonical_url}\n{document.raw_text}"),
+        }))
+    return documents
+
+
+def _fetch_medium_rss(
+    feed_url: str, label: str, excluded_paths: set[str]
+) -> list[NormalizedDocument]:
     """Fetch all Medium articles from an RSS/Atom feed with full content."""
     docs: list[NormalizedDocument] = []
 
@@ -292,6 +358,8 @@ def _fetch_medium_rss(feed_url: str, label: str) -> list[NormalizedDocument]:
         for entry in entries:
             title = entry.get("title", "Untitled Article")
             link = entry.get("link", "")
+            if urlsplit(link).path in excluded_paths:
+                continue
             published = entry.get("published", "")
             tags = [t.get("term", "") for t in entry.get("tags", [])]
 
@@ -478,7 +546,8 @@ class ExternalIngestor:
         from pipelines.ingestion.external_sources import EXTERNAL_SOURCES
 
         source_list = sources or EXTERNAL_SOURCES
-        all_docs: list[NormalizedDocument] = []
+        all_docs = load_published_case_studies() if sources is None else []
+        published_paths = {urlsplit(doc.metadata["original_url"]).path for doc in all_docs}
 
         for source in source_list:
             stype = source.get("type", "")
@@ -496,6 +565,7 @@ class ExternalIngestor:
                     docs = _fetch_medium_rss(
                         feed_url=source["url"],
                         label=label,
+                        excluded_paths=published_paths,
                     )
                 elif stype == "sanity_cv_pdf":
                     docs = _fetch_sanity_cv_pdf(label=label)

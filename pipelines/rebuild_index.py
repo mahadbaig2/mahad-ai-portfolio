@@ -136,9 +136,21 @@ async def main() -> None:
         help="Also ingest external sources: GitHub, Medium RSS, Sanity CV PDF",
     )
 
+    incremental = parser.add_mutually_exclusive_group()
+    incremental.add_argument(
+        "--external-only", action="store_true",
+        help="Refresh external sources incrementally without recreating the collection",
+    )
+    incremental.add_argument(
+        "--case-studies-only", action="store_true",
+        help="Index the four portfolio case studies incrementally",
+    )
     args = parser.parse_args()
+    incremental_only = args.external_only or args.case_studies_only
+    if incremental_only and (args.confirm_rebuild or args.delete_collection_only or args.include_external):
+        parser.error("Incremental ingestion cannot be combined with rebuild options.")
 
-    if not args.confirm_rebuild:
+    if not args.confirm_rebuild and not incremental_only:
         print("\n[ERROR] Destructive operation aborted: --confirm-rebuild flag is required.")
         print("Usage: python -m pipelines.rebuild_index --confirm-rebuild\n")
         sys.exit(1)
@@ -146,7 +158,7 @@ async def main() -> None:
     settings = get_settings()
 
     print("=" * 80)
-    print(" " * 26 + "QDRANT INDEX REBUILD (P5.3.4)")
+    print("INCREMENTAL CONTENT INGESTION" if incremental_only else "QDRANT INDEX REBUILD (P5.3.4)")
     print("=" * 80)
     print(f"Target Environment:    {settings.ENVIRONMENT}")
     print(f"Collection Name:       {settings.QDRANT_COLLECTION_NAME}")
@@ -174,63 +186,44 @@ async def main() -> None:
 
     session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
-    async with session_factory() as session:
-        result = await rebuild_qdrant_index(
-            session=session,
-            vector_provider=vector_provider,
-            embedder=embedder,
-            delete_only=args.delete_collection_only,
-        )
-        print(f"\nRebuild Outcome: {result}\n")
+    if not incremental_only:
+        async with session_factory() as session:
+            result = await rebuild_qdrant_index(
+                session=session,
+                vector_provider=vector_provider,
+                embedder=embedder,
+                delete_only=args.delete_collection_only,
+            )
+            print(f"\nRebuild Outcome: {result}\n")
 
-    # --- Optional: ingest external sources (GitHub, Medium, CV PDF) ---
-    if getattr(args, "include_external", False) and not args.delete_collection_only:
-        print("\n" + "=" * 80)
-        print(" " * 20 + "EXTERNAL SOURCE INGESTION")
-        print("=" * 80)
-        from pipelines.ingestion.external_ingestor import ExternalIngestor
+    if incremental_only or (args.include_external and not args.delete_collection_only):
+        from pipelines.ingestion.external_ingestor import (
+            ExternalIngestor,
+            load_published_case_studies,
+        )
         from pipelines.ingestion.synchronizer import IncrementalSynchronizer
 
-        ingestor = ExternalIngestor()
-        external_docs = ingestor.fetch_all()
-        print(f"External sources fetched: {len(external_docs)} documents")
-
-        if external_docs:
-            async with session_factory() as session:
-                synchronizer = IncrementalSynchronizer(
-                    session=session,
-                    vector_provider=vector_provider,
-                    embedder=embedder,
-                )
-                ext_created = 0
-                ext_failed = 0
-                for doc in external_docs:
-                    try:
-                        doc_dict = {
-                            "_id": doc.sanity_id,
-                            "_type": doc.document_type,
-                            "title": doc.title,
-                            "ragEnabled": doc.rag_enabled,
-                            "language": doc.language,
-                            "targetAudiences": doc.target_audiences,
-                            # Pass pre-built raw text directly so normalizer uses it
-                            "body": doc.raw_text,
-                            "_external_normalized": True,  # flag for synchronizer
-                            "_content_hash": doc.content_hash,
-                            "_canonical_url": doc.canonical_url,
-                            "_metadata": doc.metadata,
-                        }
-                        result_ext = await synchronizer.handle_event("publish", doc_dict)
-                        if result_ext.status in ("completed", "success"):
-                            ext_created += result_ext.chunks_created
-                        else:
-                            ext_failed += 1
-                            logger.warning("External doc failed: %s — %s", doc.sanity_id, result_ext.error_message)
-                    except Exception as exc:
-                        ext_failed += 1
-                        logger.error("Error ingesting external doc %s: %s", doc.sanity_id, exc)
-
-                print(f"External ingestion complete: {ext_created} chunks created, {ext_failed} failures")
+        if incremental_only and isinstance(vector_provider, QdrantVectorProvider):
+            await vector_provider.ensure_collection_exists()
+        documents = (
+            load_published_case_studies() if args.case_studies_only else ExternalIngestor().fetch_all()
+        )
+        print(f"External documents ready for ingestion: {len(documents)}")
+        async with session_factory() as session:
+            synchronizer = IncrementalSynchronizer(
+                session=session,
+                vector_provider=vector_provider,
+                embedder=embedder,
+            )
+            failures = 0
+            for document in documents:
+                result = await synchronizer.handle_event("publish", document)
+                print(f"{document.title}: {result.status}, {result.chunks_created} chunks")
+                if result.status == "failed":
+                    failures += 1
+                    logger.error("External document %s: %s", document.sanity_id, result.error_message)
+            if failures:
+                raise RuntimeError(f"External ingestion failed for {failures} documents.")
 
     await engine.dispose()
     if not args.mock and hasattr(vector_provider, "close"):

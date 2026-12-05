@@ -7,6 +7,8 @@ from typing import Any
 # Mapping of known entity aliases to canonical project slugs
 PROJECT_ALIAS_MAP: dict[str, str] = {
     "busyfile": "busyfile",
+    "lispine": "lispine-healthcare-website",
+    "aurus books": "aurus-books",
     "evzino": "evzino",
     "marketing os": "marketing-os",
     "freqtrade": "freqtrade",

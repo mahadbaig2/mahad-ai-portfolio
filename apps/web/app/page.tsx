@@ -13,14 +13,14 @@ import {
   Code2,
 } from "lucide-react";
 import {
-  getFeaturedProjects,
   getArticles,
   getSiteSettings,
 } from "@/lib/sanity/loadData";
 
+import { CaseStudyShelf } from "@/components/work/CaseStudyShelf";
+
 export default async function HomePage() {
-  const [featuredProjects, articles, siteSettings] = await Promise.all([
-    getFeaturedProjects(),
+  const [articles, siteSettings] = await Promise.all([
     getArticles(),
     getSiteSettings(),
   ]);
@@ -292,9 +292,6 @@ export default async function HomePage() {
         <div className="max-w-[1440px] mx-auto px-6 sm:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-4 border-b-2 border-primary gap-4">
             <div>
-              <div className="font-mono text-xs font-bold uppercase text-tertiary-container mb-1">
-                INDEX 01 // PRODUCTION WORK & ARCHITECTURES
-              </div>
               <h2 className="font-headline text-3xl sm:text-4xl font-black text-primary uppercase tracking-tight">
                 Selected Work
               </h2>
@@ -303,74 +300,12 @@ export default async function HomePage() {
               href="/work"
               className="inline-flex items-center gap-1 font-mono text-xs font-bold text-primary hover:text-tertiary-container uppercase tracking-wider"
             >
-              <span>View Full Archive ({featuredProjects.length}+ Projects)</span>
+              <span>Explore case studies</span>
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
 
-          {/* Project Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {featuredProjects.map((project, idx) => (
-              <div
-                key={project.slug}
-                className="border-2 border-primary bg-surface-container-lowest flex flex-col justify-between stamp-shadow hover:translate-x-[2px] hover:translate-y-[2px] transition-transform"
-              >
-                <div className="p-6 sm:p-8">
-                  {/* Card Header Stamp */}
-                  <div className="flex items-center justify-between border-b border-outline-variant pb-3 mb-4 font-mono text-[11px]">
-                    <span className="font-bold text-primary">
-                      CASE // 0{idx + 1}
-                    </span>
-                    <span className="px-2 py-0.5 bg-surface-container text-on-surface-variant font-semibold border border-outline-variant uppercase">
-                      {project.category?.replace(/_/g, " ") || "AI Product"}
-                    </span>
-                  </div>
-
-                  <h3 className="font-headline text-2xl sm:text-3xl font-black uppercase text-primary mb-2">
-                    <Link href={`/work/${project.slug}`} className="hover:underline">
-                      {project.title}
-                    </Link>
-                  </h3>
-
-                  <p className="font-mono text-xs font-semibold text-tertiary-container mb-4">
-                    {project.tagline || project.subtitle}
-                  </p>
-
-                  <p className="font-sans text-sm text-on-surface-variant leading-relaxed mb-6 line-clamp-3">
-                    {project.summary}
-                  </p>
-
-                  {/* Technology Tags */}
-                  <div className="flex flex-wrap gap-1.5 mb-6">
-                    {project.technologies.slice(0, 5).map((tech) => (
-                      <span
-                        key={tech}
-                        className="border border-primary px-2 py-0.5 font-mono text-[10px] font-bold text-primary bg-surface-container-low"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Card Action Footer */}
-                <div className="border-t-2 border-primary bg-surface-container p-4 flex items-center justify-between font-mono text-xs">
-                  <div className="flex items-center gap-2 text-on-surface-variant">
-                    <span className="font-bold text-primary">{project.year}</span>
-                    <span>·</span>
-                    <span>{project.role}</span>
-                  </div>
-                  <Link
-                    href={`/work/${project.slug}`}
-                    className="flex items-center gap-1 font-bold text-primary hover:text-tertiary-container uppercase"
-                  >
-                    <span>Read Case Study</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
+          <CaseStudyShelf />
         </div>
       </section>
 

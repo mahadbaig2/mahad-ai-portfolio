@@ -9,6 +9,11 @@ on:
     - cron: '0 2 * * *'
   workflow_dispatch:
     inputs:
+      case_studies_only:
+        description: "Index only the four published portfolio case studies"
+        required: false
+        type: boolean
+        default: false
       rebuild_sanity:
         description: "Also rebuild Sanity content (in addition to external sources)"
         required: false
@@ -54,7 +59,7 @@ jobs:
           python -c "from apps.api.core.config import get_settings, validate_qdrant_credentials; s = get_settings(); validate_qdrant_credentials(s.QDRANT_URL, s.QDRANT_API_KEY, require_api_key=True); assert s.DATABASE_URL.strip(), 'DATABASE_URL is required'; print(f'[refresh-external-sources] Configuration verified for env={s.ENVIRONMENT}, collection={s.QDRANT_COLLECTION_NAME}')"
 
       - name: Rebuild Sanity content (optional)
-        if: ${{ github.event.inputs.rebuild_sanity == 'true' }}
+        if: ${{ inputs.rebuild_sanity && !inputs.case_studies_only }}
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           QDRANT_URL: ${{ secrets.QDRANT_URL }}
@@ -75,11 +80,16 @@ jobs:
           SANITY_PROJECT_ID: ${{ secrets.SANITY_PROJECT_ID }}
           SANITY_DATASET: ${{ secrets.SANITY_DATASET || 'production' }}
           SANITY_API_READ_TOKEN: ${{ secrets.SANITY_API_READ_TOKEN }}
+          CASE_STUDIES_ONLY: ${{ inputs.case_studies_only }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           ENVIRONMENT: production
         run: |
-          echo "Fetching external sources: GitHub, Medium RSS, CV PDF..."
-          python -m pipelines.rebuild_index --confirm-rebuild --include-external
+          echo "Indexing published case studies, GitHub, Medium RSS, and CV PDF..."
+          if [ "$CASE_STUDIES_ONLY" = "true" ]; then
+            python -m pipelines.rebuild_index --case-studies-only
+          else
+            python -m pipelines.rebuild_index --external-only
+          fi
 
       - name: Report completion
         if: always()

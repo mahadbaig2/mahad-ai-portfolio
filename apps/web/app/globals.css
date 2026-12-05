@@ -64,3 +64,51 @@
     scroll-behavior: auto !important;
   }
 }
+
+.published-case-study {
+  @apply break-words text-lg leading-relaxed text-on-surface;
+}
+
+.published-case-study > :is(p, ul, blockquote, h2, h3) {
+  @apply max-w-[68ch];
+}
+
+.published-case-study > * + * {
+  @apply mt-5;
+}
+
+.published-case-study .case-study-intro {
+  @apply text-xl text-on-surface-variant sm:text-2xl;
+}
+
+.published-case-study h2 {
+  @apply mt-12 scroll-mt-28 font-headline text-2xl font-bold text-primary sm:text-3xl;
+}
+
+.published-case-study h3 {
+  @apply mt-8 font-headline text-xl font-bold text-primary;
+}
+
+.published-case-study ul {
+  @apply list-disc space-y-2 pl-6;
+}
+
+.published-case-study a {
+  @apply text-primary underline underline-offset-4;
+}
+
+.published-case-study figure {
+  @apply my-8;
+}
+
+.published-case-study img {
+  @apply mx-auto h-auto max-w-full rounded border border-outline-variant;
+}
+
+.published-case-study figcaption {
+  @apply mt-2 text-center text-sm text-on-surface-variant;
+}
+
+.published-case-study blockquote {
+  @apply border-l-2 border-primary pl-4 italic;
+}

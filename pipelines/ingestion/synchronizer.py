@@ -72,12 +72,16 @@ class IncrementalSynchronizer:
     async def handle_event(
         self,
         event_type: str,
-        document_data: dict[str, Any],
+        document_data: dict[str, Any] | NormalizedDocument,
     ) -> SyncEventResult:
         """Route and execute incremental ingestion events with concurrency control."""
         async with _SYNC_LOCK:
             start_time = datetime.now(UTC)
-            sanity_id = document_data.get("_id", document_data.get("id", "unknown"))
+            sanity_id = (
+                document_data.sanity_id
+                if isinstance(document_data, NormalizedDocument)
+                else document_data.get("_id", document_data.get("id", "unknown"))
+            )
 
             # Clean draft prefix from sanity_id if present
             if sanity_id.startswith("drafts."):
@@ -146,12 +150,16 @@ class IncrementalSynchronizer:
 
     async def _sync_publish_or_update(
         self,
-        document_data: dict[str, Any],
+        document_data: dict[str, Any] | NormalizedDocument,
         sanity_id: str,
         result: SyncEventResult,
     ) -> None:
         """P6.1.2, P6.1.3, P6.1.5: Atomic write-before-deactivate version update."""
-        norm_doc: NormalizedDocument = normalize_sanity_document(document_data)
+        norm_doc = (
+            document_data
+            if isinstance(document_data, NormalizedDocument)
+            else normalize_sanity_document(document_data)
+        )
 
         # If document is marked rag_enabled: false, treat as unpublish from vector index
         if not norm_doc.rag_enabled:

@@ -21,10 +21,13 @@ import { urlForImage } from "@/lib/sanity/image";
 import { PROJECTS } from "@/lib/data";
 import { SHOWCASE } from "@/lib/showcase";
 import Image from "next/image";
+import caseStudies from "@/content/medium-case-studies.json";
+import { PublishedCaseStudy } from "@/components/work/PublishedCaseStudy";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
   const slugs = new Set([
+    ...caseStudies.map((study) => study.slug),
     ...projects.map((project) => project.slug),
     ...PROJECTS.map((project) => project.slug),
     ...SHOWCASE.map((project) => project.slug).filter((slug): slug is string => Boolean(slug)),
@@ -38,11 +41,14 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const study = caseStudies.find((entry) => entry.slug === slug);
+  if (study) return { title: study.title, description: study.description };
+
   const project = await getProject(slug);
   if (!project) return { title: "Project Not Found | Mirza Mahad Baig" };
 
   return {
-    title: `${project.title} // Case Study | Mirza Mahad Baig`,
+    title: `${project.title} | Mirza Mahad Baig`,
     description: project.summary,
   };
 }
@@ -53,6 +59,9 @@ export default async function CaseStudyPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const study = caseStudies.find((entry) => entry.slug === slug);
+  if (study) return <PublishedCaseStudy study={study} />;
+
   const [project, caseStudy] = await Promise.all([
     getProject(slug),
     getCaseStudy(slug),
@@ -78,11 +87,11 @@ export default async function CaseStudyPage({
       <div className="sticky top-16 z-40 w-full bg-surface/95 border-b-[1.5px] border-primary px-4 sm:px-8 py-2.5 overflow-x-auto flex items-center justify-between gap-4 font-mono text-xs backdrop-blur-sm">
         <div className="flex items-center gap-4 shrink-0 font-bold uppercase tracking-wider">
           <Link
-            href="/work"
+            href="/playground"
             className="flex items-center gap-1.5 text-primary hover:text-tertiary-container transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>WORK ARCHIVE</span>
+            <span>PLAYGROUND</span>
           </Link>
           <span className="text-outline-variant">|</span>
           <span className="text-secondary">SPEC // {project.slug.toUpperCase()}</span>

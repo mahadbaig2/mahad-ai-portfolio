@@ -20,16 +20,20 @@ test("home shows the portfolio and primary navigation", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("work index links to the repository-based projects", async ({ page }) => {
+test("Work lists the four published case studies and Playground lists the other projects", async ({ page }) => {
   await page.goto("/work");
-  await expect(
-    page.getByRole("heading", { name: /Work That Moves From Interface to Intelligence/i, level: 1 })
-  ).toBeVisible();
-  for (const title of ["Evzino", "Freqtrade", "Marketing OS", "Alder Legal"]) {
-    await expect(
-      page.getByRole("link", { name: new RegExp(title, "i") }).first()
-    ).toBeVisible();
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { name: "Selected work", level: 1 })).toBeVisible();
+  await expect(main.locator("article")).toHaveCount(4);
+  for (const title of ["Alder Legal", "Busyfile", "LISPINE", "Aurus Books"]) {
+    await expect(main.getByRole("heading", { name: title, exact: true })).toBeVisible();
   }
+  await main.getByRole("link", { name: "Browse projects and experiments" }).click();
+  await expect(page).toHaveURL(/\/playground$/);
+  for (const title of ["Talk to Mahad", "Evzino", "Freqtrade", "Marketing OS"]) {
+    await expect(main.getByRole("link", { name: title, exact: true })).toBeVisible();
+  }
+  await expect(main.getByRole("heading", { name: "Experiments", exact: true })).toBeVisible();
 });
 
 test("case study shows its approach and source", async ({ page }) => {
@@ -43,13 +47,20 @@ test("case study shows its approach and source", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("Alder Legal identifies its mock data", async ({ page }) => {
+test("Alder Legal includes the complete article, source, and contents links", async ({ page }) => {
   await page.goto("/work/alder-legal");
-  await expect(
-    page.getByRole("heading", { name: "Alder Legal", level: 1 })
-  ).toBeVisible();
-  await expect(page.getByText(/mock data/i).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: /Inspect Source Code/i })).toHaveCount(0);
+  await expect(page.getByRole("heading", {
+    name: "Alder Legal: Engineering a CRM Around Conversations, Workflows and AI",
+    level: 1,
+  })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Original on Medium" })).toHaveAttribute(
+    "href", /medium\.com.*9216ef0765a6$/,
+  );
+  const contentsLink = page.getByRole("navigation", { name: "Contents" }).getByRole("link").last();
+  const section = await contentsLink.getAttribute("href");
+  await contentsLink.click();
+  await expect(page.locator(section!)).toBeInViewport();
+  await expect(page.getByText(/person’s entire historical WhatsApp archive/)).toBeVisible();
 });
 
 test("chat page presents the full assistant", async ({ page }) => {
