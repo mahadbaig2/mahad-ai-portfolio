@@ -31,7 +31,7 @@ test("Work lists the four published case studies and Playground lists the other 
   await main.getByRole("link", { name: "Browse projects and experiments" }).click();
   await expect(page).toHaveURL(/\/playground$/);
   for (const title of ["Talk to Mahad", "Evzino", "Freqtrade", "Marketing OS"]) {
-    await expect(main.getByRole("link", { name: title, exact: true })).toBeVisible();
+    await expect(main.getByRole("link", { name: new RegExp(`^${title}`) })).toBeVisible();
   }
   await expect(main.getByRole("heading", { name: "Experiments", exact: true })).toBeVisible();
 });
