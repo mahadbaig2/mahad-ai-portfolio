@@ -57,10 +57,16 @@ test("Alder Legal includes the complete article, source, and contents links", as
     "href", /medium\.com.*9216ef0765a6$/,
   );
   const contentsLink = page.getByRole("navigation", { name: "Contents" }).getByRole("link").last();
-  const section = await contentsLink.getAttribute("href");
+  await expect(contentsLink).toHaveText("Final thoughts");
   await contentsLink.click();
-  await expect(page.locator(section!)).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "Final thoughts" })).toBeInViewport();
   await expect(page.getByText(/person’s entire historical WhatsApp archive/)).toBeVisible();
+  const related = page.getByRole("region", { name: "Other case studies" });
+  await expect(related.getByRole("link")).toHaveCount(3);
+  await expect(related.getByRole("link", { name: /Alder Legal/ })).toHaveCount(0);
+  await related.getByRole("link", { name: /Busyfile/ }).click();
+  await expect(page).toHaveURL(/\/work\/busyfile$/);
+  await expect(related.getByRole("link", { name: /Alder Legal/ })).toBeVisible();
 });
 
 test("chat page presents the full assistant", async ({ page }) => {

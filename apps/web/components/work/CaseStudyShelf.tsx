@@ -2,10 +2,12 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import caseStudies from "@/content/medium-case-studies.json";
 
-export function CaseStudyShelf() {
+export function CaseStudyShelf({ excludeSlug }: { excludeSlug?: string }) {
+  const studies = caseStudies.filter((study) => study.slug !== excludeSlug);
+
   return (
-    <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2">
-      {caseStudies.map((study) => (
+    <div className={`grid gap-x-8 gap-y-12 sm:grid-cols-2 ${excludeSlug ? "lg:grid-cols-3" : ""}`}>
+      {studies.map((study) => (
         <article key={study.slug} className="min-w-0">
           <Link href={`/work/${study.slug}`} className="group block">
             <div className="aspect-[16/10] overflow-hidden border border-outline-variant bg-surface-container">

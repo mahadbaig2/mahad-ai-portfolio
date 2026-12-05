@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { CaseStudyShelf } from "@/components/work/CaseStudyShelf";
 import type caseStudies from "@/content/medium-case-studies.json";
 
 export function PublishedCaseStudy({ study }: { study: (typeof caseStudies)[number] }) {
@@ -39,6 +40,12 @@ export function PublishedCaseStudy({ study }: { study: (typeof caseStudies)[numb
           <div className="published-case-study min-w-0" dangerouslySetInnerHTML={{ __html: study.html }} />
         </div>
       </article>
+      <section aria-labelledby="other-case-studies" className="mt-16 border-t border-outline-variant pt-8 sm:mt-20">
+        <h2 id="other-case-studies" className="mb-6 font-headline text-2xl font-bold text-primary sm:text-3xl">
+          Other case studies
+        </h2>
+        <CaseStudyShelf excludeSlug={study.slug} />
+      </section>
     </div>
   );
 }
