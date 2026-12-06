@@ -17,6 +17,11 @@ test("explores the read-only SMVBasen graph", async ({ page, browserName }, test
   const details = page.getByRole("complementary", { name: "Node details" });
   await expect(canvas.locator("[data-node-id]")).toHaveCount(149);
   await expect(canvas.locator("[data-edge-kind]")).toHaveCount(157);
+  for (const logo of ["supabase.svg", "gmail.png", "openai.svg", "cloudinary.svg"]) {
+    const path = `/workflows/logos/${logo}`;
+    expect(await canvas.locator(`image[href="${path}"]`).count()).toBeGreaterThan(0);
+    expect((await page.request.get(path)).ok()).toBe(true);
+  }
   await expect(canvas.locator('[data-edge-kind="ai_languageModel"], [data-edge-kind="ai_outputParser"]')).toHaveCount(30);
   await canvas.getByRole("button", { name: "Email Automation Form" }).click();
   await expect(details).toContainText("newsletter topic");

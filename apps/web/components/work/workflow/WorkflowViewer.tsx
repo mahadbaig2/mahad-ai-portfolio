@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { Bot, Braces, CloudUpload, Database, FileInput, GitBranch, Globe2, Mail, Maximize2, Merge, Minus, Plus, RotateCcw, Sparkles, Split, SquarePen, Workflow, X } from "lucide-react";
+import { Bot, Braces, FileInput, GitBranch, Globe2, Maximize2, Merge, Minus, Plus, RotateCcw, Split, SquarePen, Workflow, X } from "lucide-react";
 import { BRANCHES, branchNodes, NODE_HEIGHT, NODE_WIDTH, nodeNotes, typeNotes, type Branch, type WorkflowGraph, type WorkflowNode } from "./graph";
 
 type Point = { x: number; y: number };
@@ -16,18 +16,20 @@ const nodeStyles = {
   "Conditional": { icon: GitBranch, accent: "text-amber-700 dark:text-amber-300" },
   "Switch": { icon: Split, accent: "text-amber-700 dark:text-amber-300" },
   "Merge": { icon: Merge, accent: "text-sky-700 dark:text-sky-300" },
-  "Supabase": { icon: Database, accent: "text-emerald-700 dark:text-emerald-300" },
   "AI agent": { icon: Bot, accent: "text-violet-700 dark:text-violet-300" },
-  "OpenAI model": { icon: Sparkles, accent: "text-violet-700 dark:text-violet-300" },
-  "OpenAI": { icon: Sparkles, accent: "text-violet-700 dark:text-violet-300" },
   "Structured parser": { icon: Braces, accent: "text-indigo-700 dark:text-indigo-300" },
-  "Gmail": { icon: Mail, accent: "text-rose-700 dark:text-rose-300" },
   "HTTP request": { icon: Globe2, accent: "text-sky-700 dark:text-sky-300" },
-  "Cloudinary": { icon: CloudUpload, accent: "text-blue-700 dark:text-blue-300" },
   "File conversion": { icon: FileInput, accent: "text-blue-700 dark:text-blue-300" },
   "Fields": { icon: SquarePen, accent: "text-teal-700 dark:text-teal-300" },
   "Transform": { icon: Braces, accent: "text-teal-700 dark:text-teal-300" },
 } as const;
+const serviceLogos: Record<string, string> = {
+  Supabase: "supabase.svg",
+  Gmail: "gmail.png",
+  "OpenAI model": "openai.svg",
+  OpenAI: "openai.svg",
+  Cloudinary: "cloudinary.svg",
+};
 const genericNodeStyle = { icon: Workflow, accent: "text-primary" };
 
 function Canvas({ graph }: { graph: WorkflowGraph }) {
@@ -224,6 +226,7 @@ function Canvas({ graph }: { graph: WorkflowGraph }) {
               const active = selected === node.id;
               const trigger = node.type === "Form trigger";
               const { icon: Icon, accent } = nodeStyles[node.type as keyof typeof nodeStyles] ?? genericNodeStyle;
+              const logo = serviceLogos[node.type];
               const support = node.type === "OpenAI model" || node.type === "Structured parser";
               const readable = camera.zoom >= 0.38;
               const lines = node.label.match(/.{1,17}(?:\s|$)|.{1,17}/g) ?? [node.label];
@@ -240,7 +243,12 @@ function Canvas({ graph }: { graph: WorkflowGraph }) {
                   <title>{node.label}</title>
                   <rect width={NODE_WIDTH} height={NODE_HEIGHT} rx={support ? 23 : 9}
                     className={active ? "fill-secondary-container stroke-primary" : trigger ? "fill-surface stroke-orange-600" : linkedIds.has(node.id) ? "fill-surface stroke-primary" : "fill-surface stroke-outline group-hover/node:stroke-primary"} strokeWidth={active ? 3 : 1.6} />
-                  <Icon x={NODE_WIDTH / 2 - 12} y={readable ? 8 : 21} width={24} height={24} className={accent} aria-hidden />
+                  {logo ? (
+                    <image href={`/workflows/logos/${logo}`} x={NODE_WIDTH / 2 - 12} y={readable ? 8 : 21}
+                      width={24} height={24} className={logo === "openai.svg" ? "dark:invert" : undefined} aria-hidden />
+                  ) : (
+                    <Icon x={NODE_WIDTH / 2 - 12} y={readable ? 8 : 21} width={24} height={24} className={accent} aria-hidden />
+                  )}
                   {readable && <text x={NODE_WIDTH / 2} y={lines.length > 1 ? 44 : 51} textAnchor="middle" fontSize="11" fontWeight="600" className="fill-on-surface">
                     {lines.slice(0, 2).map((line, index) => (
                       <tspan key={index} x={NODE_WIDTH / 2} dy={index ? 13 : 0}>{line.trim()}{index === 1 && lines.length > 2 ? "…" : ""}</tspan>
