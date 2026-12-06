@@ -16,7 +16,7 @@ export function CaseStudyShelf({ excludeSlug, includeSmvbasen = false }: { exclu
         <article key={study.slug} className="min-w-0">
           <Link href={`/work/${study.slug}`} className="group block">
             <div className="aspect-[16/10] overflow-hidden border border-outline-variant bg-surface-container">
-              {"cover" in study ? (
+              {"cover" in study && typeof study.cover === "string" ? (
                 // eslint-disable-next-line @next/next/no-img-element -- Preserve the original artwork.
                 <img src={study.cover} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-[1.03]" />
               ) : (
