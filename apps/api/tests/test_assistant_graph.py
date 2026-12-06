@@ -308,3 +308,13 @@ def test_deterministic_roman_urdu_contact_and_work():
     res_work = run_assistant_turn("Mujhe aap ka kaam dekhna hai", session_id)
     assert res_work.route == RouteLabel.DIRECT_CHAT
     assert "/work" in res_work.answer
+
+
+def test_smvbasen_blog_question_routes_to_retrieval():
+    state = create_initial_state(
+        "For the SMVBasen blog workflow, how does the editor handle the lead form?",
+        str(uuid4()),
+    )
+    result = classify_query_node(state)
+
+    assert result["route"] == RouteLabel.RAG_RETRIEVAL.value

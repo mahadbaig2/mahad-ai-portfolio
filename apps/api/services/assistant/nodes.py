@@ -34,7 +34,7 @@ _COMPILED_INJECTIONS = [re.compile(p, re.IGNORECASE) for p in _INJECTION_PATTERN
 # out-of-domain prompt. Known project names require evidence, even when the
 # classifier is confident about a direct response.
 _KNOWN_PROJECT = re.compile(
-    r"\b(?:busyfile|evzino|freqtrade|marketing\s+os|alder\s+legal|"
+    r"\b(?:smvbasen|busyfile|evzino|freqtrade|marketing\s+os|alder\s+legal|"
     r"cardioscan|verdict\s+ai|aurus\s+books|lispine|talk\s+to\s+mahad)\b",
     re.IGNORECASE,
 )
