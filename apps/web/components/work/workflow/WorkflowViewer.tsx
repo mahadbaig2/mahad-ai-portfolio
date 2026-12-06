@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { Bot, Braces, FileInput, GitBranch, Globe2, Maximize2, Merge, Minus, Plus, RotateCcw, Split, SquarePen, Workflow, X } from "lucide-react";
+import { Bot, Braces, FileInput, GitBranch, Globe, Maximize2, Merge, Minus, Plus, RotateCcw, Split, SquarePen, Workflow, X } from "lucide-react";
 import { BRANCHES, branchNodes, NODE_HEIGHT, NODE_WIDTH, nodeNotes, typeNotes, type Branch, type WorkflowGraph, type WorkflowNode } from "./graph";
 
 type Point = { x: number; y: number };
@@ -18,7 +18,7 @@ const nodeStyles = {
   "Merge": { icon: Merge, accent: "text-sky-700 dark:text-sky-300" },
   "AI agent": { icon: Bot, accent: "text-violet-700 dark:text-violet-300" },
   "Structured parser": { icon: Braces, accent: "text-indigo-700 dark:text-indigo-300" },
-  "HTTP request": { icon: Globe2, accent: "text-sky-700 dark:text-sky-300" },
+  "HTTP request": { icon: Globe, accent: "text-[#4545ff] dark:text-[#a2a2ff]" },
   "File conversion": { icon: FileInput, accent: "text-blue-700 dark:text-blue-300" },
   "Fields": { icon: SquarePen, accent: "text-teal-700 dark:text-teal-300" },
   "Transform": { icon: Braces, accent: "text-teal-700 dark:text-teal-300" },
