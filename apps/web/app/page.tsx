@@ -305,7 +305,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <CaseStudyShelf />
+          <CaseStudyShelf featured />
         </div>
       </section>
 

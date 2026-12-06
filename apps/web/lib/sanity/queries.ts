@@ -287,7 +287,7 @@ export const travelJourneysQuery = groq`
  * GROQ query to retrieve a single travel journey by slug.
  */
 export const travelJourneyBySlugQuery = groq`
-  *[_type == "travelJourney" && slug.current == $slug][0] {
+  *[_type == "travelJourney" && slug.current == $slug && (publishStatus == "published" || !defined(publishStatus))][0] {
     _id,
     title,
     "slug": slug.current,

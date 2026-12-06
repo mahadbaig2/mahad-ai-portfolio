@@ -452,14 +452,14 @@ export const DEFAULT_EDUCATION: CmsEducation[] = [
   },
 ];
 
-// Verified Travel Journeys Fallback (Strictly verified facts regarding Khunjerab Pass expedition)
+// Travel journeys with locally available photo albums
 export const DEFAULT_TRAVEL_JOURNEYS: CmsTravelJourney[] = [
   {
     title: 'The Road to Khunjerab',
     slug: 'the-road-to-khunjerab',
     subtitle: 'N-35 Karakoram Highway to the Pakistan-China Border',
     summary:
-      'Mahad rode to Khunjerab Pass, one of the world’s highest paved international border crossings, on his motorcycle. An expedition through the high-altitude Karakoram mountains.',
+      'I rode north by motorcycle, stopping at Babusar Top and continuing along the Karakoram Highway to Khunjerab Pass on the Pakistan–China border.',
     featured: true,
     featuredRank: 1,
     journeyStatus: 'completed',
@@ -472,14 +472,14 @@ export const DEFAULT_TRAVEL_JOURNEYS: CmsTravelJourney[] = [
     elevation: '4,693 M',
     routeSummary:
       'Traversing the Karakoram Highway (N-35) through northern valleys to the highest paved border crossing in the world.',
-    reflection:
-      'Long-distance motorcycle touring teaches humility, endurance, and systems awareness. When riding through remote high-altitude terrain with zero connectivity, your preparations, hardware health, and situational judgment are all that exist.',
-    challenges: [
-      'Thin air and extreme altitude above 4,600 meters',
-      'Cold engine starts and rapid temperature drops',
-      'Zero cellular network coverage across mountain passes',
-      'Unforgiving road conditions and unpredictable mountain weather',
-    ],
+  },
+  {
+    title: 'Islamabad Trails',
+    slug: 'islamabad-trails',
+    summary: 'A walk on the wooded trails above Islamabad, with views of the city through the trees.',
+    destination: 'Islamabad',
+    country: 'Pakistan',
+    journeyStatus: 'completed',
   },
 ];
 
@@ -894,7 +894,8 @@ export async function getTravelJourneys(): Promise<CmsTravelJourney[]> {
     return DEFAULT_TRAVEL_JOURNEYS;
   }
 
-  return journeys;
+  const knownSlugs = new Set(journeys.map((journey) => journey.slug));
+  return [...journeys, ...DEFAULT_TRAVEL_JOURNEYS.filter((journey) => !knownSlugs.has(journey.slug))];
 }
 
 /**

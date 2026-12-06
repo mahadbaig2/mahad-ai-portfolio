@@ -3,9 +3,11 @@ import { ArrowUpRight } from "lucide-react";
 import caseStudies from "@/content/medium-case-studies.json";
 import { smvbasen } from "@/content/smvbasen-case-study";
 
-export function CaseStudyShelf({ excludeSlug, includeSmvbasen = false }: { excludeSlug?: string; includeSmvbasen?: boolean }) {
-  const studies = (includeSmvbasen ? [...caseStudies, smvbasen] : caseStudies)
-    .filter((study) => study.slug !== excludeSlug);
+export function CaseStudyShelf({ excludeSlug, includeSmvbasen = false, featured = false }: { excludeSlug?: string; includeSmvbasen?: boolean; featured?: boolean }) {
+  const entries = featured
+    ? caseStudies.map((study) => study.slug === "lispine-healthcare-website" ? smvbasen : study)
+    : includeSmvbasen ? [...caseStudies, smvbasen] : caseStudies;
+  const studies = entries.filter((study) => study.slug !== excludeSlug);
   if (includeSmvbasen && !excludeSlug) {
     studies.sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
   }
