@@ -5,9 +5,11 @@ import { smvbasen } from "@/content/smvbasen-case-study";
 import { SmvbasenCover } from "./SmvbasenVisuals";
 
 export function CaseStudyShelf({ excludeSlug, includeSmvbasen = false }: { excludeSlug?: string; includeSmvbasen?: boolean }) {
-  const studies = (includeSmvbasen ? [...caseStudies, smvbasen] : caseStudies).filter(
-    (study) => study.slug !== excludeSlug,
-  );
+  const studies = (includeSmvbasen ? [...caseStudies, smvbasen] : caseStudies)
+    .filter((study) => study.slug !== excludeSlug);
+  if (includeSmvbasen && !excludeSlug) {
+    studies.sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
+  }
 
   return (
     <div className={`grid gap-x-8 gap-y-12 sm:grid-cols-2 ${excludeSlug && studies.length === 3 ? "lg:grid-cols-3" : ""}`}>

@@ -9,7 +9,8 @@ test("explores the read-only SMVBasen graph", async ({ page, browserName }, test
   await page.getByRole("link", { name: /SMVBasen Content Automation/ }).click();
   await expect(page).toHaveURL(/\/work\/smvbasen-content-automation$/);
   await expect(page).toHaveTitle(/SMVBasen: Engineering an Editorial Workflow/);
-  await expect(page.getByRole("img", { name: /Illustrated featured image/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Calculator, weekly planner/ })).toBeVisible();
+  await expect(page.locator(".published-case-study > h2").first()).toHaveText("Explore the workflow");
   await page.getByRole("link", { name: "Explore the workflow" }).click();
   const canvas = page.getByRole("region", { name: /Workflow canvas/ });
   const graph = canvas.locator("svg > g").first();

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { Bot, Braces, Database, GitBranch, Mail, Maximize2, Minus, Plus, RotateCcw, Send, SquarePen, Workflow, X } from "lucide-react";
+import { Bot, Braces, CloudUpload, Database, FileInput, GitBranch, Globe2, Mail, Maximize2, Merge, Minus, Plus, RotateCcw, Sparkles, Split, SquarePen, Workflow, X } from "lucide-react";
 import { BRANCHES, branchNodes, NODE_HEIGHT, NODE_WIDTH, nodeNotes, typeNotes, type Branch, type WorkflowGraph, type WorkflowNode } from "./graph";
 
 type Point = { x: number; y: number };
@@ -10,16 +10,25 @@ const toolbarButton = "inline-flex min-h-10 items-center justify-center gap-1.5 
 const clampZoom = (zoom: number) => Math.max(0.025, Math.min(1.8, zoom));
 const midpoint = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
-function iconFor(type: string) {
-  if (type === "Form trigger" || type === "Form") return SquarePen;
-  if (type === "Conditional" || type === "Switch" || type === "Merge") return GitBranch;
-  if (type === "Supabase") return Database;
-  if (type === "AI agent" || type.startsWith("OpenAI")) return Bot;
-  if (type === "Structured parser") return Braces;
-  if (type === "Gmail") return Mail;
-  if (type === "HTTP request") return Send;
-  return Workflow;
-}
+const nodeStyles = {
+  "Form trigger": { icon: SquarePen, accent: "text-orange-700 dark:text-orange-300" },
+  "Form": { icon: SquarePen, accent: "text-orange-700 dark:text-orange-300" },
+  "Conditional": { icon: GitBranch, accent: "text-amber-700 dark:text-amber-300" },
+  "Switch": { icon: Split, accent: "text-amber-700 dark:text-amber-300" },
+  "Merge": { icon: Merge, accent: "text-sky-700 dark:text-sky-300" },
+  "Supabase": { icon: Database, accent: "text-emerald-700 dark:text-emerald-300" },
+  "AI agent": { icon: Bot, accent: "text-violet-700 dark:text-violet-300" },
+  "OpenAI model": { icon: Sparkles, accent: "text-violet-700 dark:text-violet-300" },
+  "OpenAI": { icon: Sparkles, accent: "text-violet-700 dark:text-violet-300" },
+  "Structured parser": { icon: Braces, accent: "text-indigo-700 dark:text-indigo-300" },
+  "Gmail": { icon: Mail, accent: "text-rose-700 dark:text-rose-300" },
+  "HTTP request": { icon: Globe2, accent: "text-sky-700 dark:text-sky-300" },
+  "Cloudinary": { icon: CloudUpload, accent: "text-blue-700 dark:text-blue-300" },
+  "File conversion": { icon: FileInput, accent: "text-blue-700 dark:text-blue-300" },
+  "Fields": { icon: SquarePen, accent: "text-teal-700 dark:text-teal-300" },
+  "Transform": { icon: Braces, accent: "text-teal-700 dark:text-teal-300" },
+} as const;
+const genericNodeStyle = { icon: Workflow, accent: "text-primary" };
 
 function Canvas({ graph }: { graph: WorkflowGraph }) {
   const canvas = useRef<HTMLDivElement>(null);
@@ -152,9 +161,9 @@ function Canvas({ graph }: { graph: WorkflowGraph }) {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant p-2">
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Workflow branches">
           {BRANCHES.map((name) => (
-            <button key={name} type="button" aria-pressed={branch === name} className={toolbarButton} onClick={() => fit(name)}>{name}</button>
+            <button key={name} type="button" aria-pressed={branch === name} className={`${toolbarButton} aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary`} onClick={() => fit(name)}>{name}</button>
           ))}
-          <button type="button" aria-pressed={!branch} className={toolbarButton} onClick={() => fit(null)}>View all</button>
+          <button type="button" aria-pressed={!branch} className={`${toolbarButton} aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary`} onClick={() => fit(null)}>View all</button>
         </div>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Canvas controls">
           <button type="button" aria-label="Zoom out" className={toolbarButton} onClick={() => zoomBy(1 / 1.25)}><Minus size={16} /></button>
@@ -214,7 +223,8 @@ function Canvas({ graph }: { graph: WorkflowGraph }) {
             {graph.nodes.map((node) => {
               const active = selected === node.id;
               const trigger = node.type === "Form trigger";
-              const Icon = iconFor(node.type);
+              const { icon: Icon, accent } = nodeStyles[node.type as keyof typeof nodeStyles] ?? genericNodeStyle;
+              const support = node.type === "OpenAI model" || node.type === "Structured parser";
               const readable = camera.zoom >= 0.38;
               const lines = node.label.match(/.{1,17}(?:\s|$)|.{1,17}/g) ?? [node.label];
               return (
@@ -222,18 +232,18 @@ function Canvas({ graph }: { graph: WorkflowGraph }) {
                   tabIndex={active || (node.id === graph.entries.Newsletter && !selected && branch === "Newsletter" && camera.zoom > 0.38) ? 0 : -1}
                   transform={`translate(${node.x} ${node.y})`}
                   opacity={branchIds && !branchIds.has(node.id) && !linkedIds.has(node.id) ? 0.38 : 1}
-                  className="cursor-pointer outline-none focus-visible:[&>rect]:stroke-[3]"
+                  className="group/node cursor-pointer outline-none focus-visible:[&>rect]:stroke-[3]"
                   onClick={() => { if (!moved.current) setSelected(node.id); }}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") { event.preventDefault(); focusNode(node); }
                   }}>
                   <title>{node.label}</title>
-                  <rect width={NODE_WIDTH} height={NODE_HEIGHT} rx={trigger ? 14 : 8}
-                    className={active ? "fill-secondary-container stroke-primary" : trigger ? "fill-primary stroke-primary" : linkedIds.has(node.id) ? "fill-surface stroke-primary" : "fill-surface stroke-outline"} strokeWidth={active ? 3 : 1.6} />
-                  <Icon x={9} y={8} width={20} height={20} className={trigger && !active ? "text-on-primary" : "text-primary"} aria-hidden />
-                  {readable && <text x={9} y={lines.length > 1 ? 42 : 48} fontSize="11" fontWeight="600" className={trigger && !active ? "fill-on-primary" : "fill-on-surface"}>
+                  <rect width={NODE_WIDTH} height={NODE_HEIGHT} rx={support ? 23 : 9}
+                    className={active ? "fill-secondary-container stroke-primary" : trigger ? "fill-surface stroke-orange-600" : linkedIds.has(node.id) ? "fill-surface stroke-primary" : "fill-surface stroke-outline group-hover/node:stroke-primary"} strokeWidth={active ? 3 : 1.6} />
+                  <Icon x={NODE_WIDTH / 2 - 12} y={readable ? 8 : 21} width={24} height={24} className={accent} aria-hidden />
+                  {readable && <text x={NODE_WIDTH / 2} y={lines.length > 1 ? 44 : 51} textAnchor="middle" fontSize="11" fontWeight="600" className="fill-on-surface">
                     {lines.slice(0, 2).map((line, index) => (
-                      <tspan key={index} x={9} dy={index ? 13 : 0}>{line.trim()}{index === 1 && lines.length > 2 ? "…" : ""}</tspan>
+                      <tspan key={index} x={NODE_WIDTH / 2} dy={index ? 13 : 0}>{line.trim()}{index === 1 && lines.length > 2 ? "…" : ""}</tspan>
                     ))}
                   </text>}
                   {[...(inputPorts.get(node.id) ?? [])].map((n) => <circle key={n} cx={0} cy={25 + n * 11} r={3.2} className="fill-surface stroke-outline" />)}

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { FileText, Mail, MessageSquareText } from "lucide-react";
 
 const previewFrame = "rounded border border-outline-variant bg-surface-container-low p-4 sm:p-5";
@@ -57,11 +58,13 @@ export function BlogPreview() {
     <figure className="overflow-hidden rounded border border-outline-variant bg-surface-container-low">
       <figcaption className="!m-0 px-4 pt-4 !text-left font-semibold !text-primary sm:px-5">Illustrative preview</figcaption>
       <p className="px-4 pb-4 pt-2 font-headline text-xl font-bold text-primary sm:px-5">How to calculate your real hourly rate</p>
-      <div role="img" aria-label="Illustrated featured image showing billable hours, admin time and overhead costs feeding into the real hourly rate"
-        className="grid gap-2 bg-[#172d28] px-5 py-5 text-center text-sm font-semibold text-[#f0f8ee] sm:grid-cols-3">
-        {["Billable hours", "Admin time", "Overheads"].map((label) => <span key={label} className="rounded border border-[#52786c] p-2">{label}</span>)}
-        <span className="rounded bg-[#bce1ba] p-2 text-[#172d28] sm:col-span-3">Real hourly rate</span>
-      </div>
+      <Image
+        src="/images/work/smvbasen-hourly-rate.webp"
+        alt="Calculator, weekly planner and pencil on a desk"
+        width={1200}
+        height={675}
+        className="!rounded-none !border-0 aspect-video w-full object-cover"
+      />
       <div className="space-y-3 p-4 text-sm sm:p-5">
         <p>Start by adding your working hours. Include the time you spend on proposals, admin and invoicing.</p>
         <div className="rounded border border-outline-variant bg-surface p-3">

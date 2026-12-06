@@ -13,6 +13,13 @@ export default function SmvbasenCaseStudyPage() {
   return (
     <PublishedCaseStudy study={smvbasen}>
       <p className="case-study-intro">{smvbasen.subtitle}</p>
+      <h2 id="explore-the-workflow">Explore the workflow</h2>
+      <p>Explore the saved workflow graph. Select a branch or click a node to see what it does.</p>
+      <div>
+        <p className="mb-2 text-sm font-semibold text-on-surface-variant">Read-only workflow</p>
+        <WorkflowViewer />
+      </div>
+
       <SmvbasenCover />
       <h2 id="the-starting-point">The starting point</h2>
       <p>SMVBasen creates content for Danish entrepreneurs and small-business owners. An idea can become a newsletter, a founder’s post, a company post, or a search article. Each format needs its own voice, assets, review and destination. The workflow prepares the material for each handoff so an editor can see what happens next.</p>
@@ -35,13 +42,6 @@ export default function SmvbasenCaseStudyPage() {
       <h2 id="architecture">The architecture and handoffs</h2>
       <p>n8n coordinates the forms, branches and integrations. OpenAI prepares drafts, revisions, copy and images. Supabase stores drafts, content history and lead-magnet metadata. Gmail collects editorial decisions, Cloudinary hosts assets, and ActiveCampaign supplies lead forms.</p>
       <p>Newsletter approval changes the state of a Supabase record. Social content is handed off as Buffer drafts. The blog branch aims to create a WordPress draft. An editorial approval records a decision. Delivery needs its own confirmation at the destination.</p>
-
-      <h2 id="explore-the-workflow">Explore the workflow</h2>
-      <p>Explore the saved workflow graph. Select a branch or click a node to see what it does.</p>
-      <div>
-        <p className="mb-2 text-sm font-semibold text-on-surface-variant">Read-only workflow</p>
-        <WorkflowViewer />
-      </div>
 
       <h2 id="workflow-review">What the workflow review revealed</h2>
       <h3>Keep the review tied to a draft version</h3>

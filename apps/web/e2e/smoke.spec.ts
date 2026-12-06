@@ -25,6 +25,9 @@ test("Work lists the published case studies and Playground lists the other proje
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { name: "Selected work", level: 1 })).toBeVisible();
   await expect(main.locator("article")).toHaveCount(5);
+  await expect(main.locator("article h3")).toHaveText([
+    "SMVBasen Content Automation", "Alder Legal", "Busyfile", "LISPINE", "Aurus Books",
+  ]);
   for (const title of ["Alder Legal", "Busyfile", "LISPINE", "Aurus Books", "SMVBasen Content Automation"]) {
     await expect(main.getByRole("heading", { name: title, exact: true })).toBeVisible();
   }
