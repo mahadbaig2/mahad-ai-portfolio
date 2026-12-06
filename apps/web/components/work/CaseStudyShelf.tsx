@@ -16,15 +16,8 @@ export function CaseStudyShelf({ excludeSlug, includeSmvbasen = false }: { exclu
         <article key={study.slug} className="min-w-0">
           <Link href={`/work/${study.slug}`} className="group block">
             <div className="aspect-[16/10] overflow-hidden border border-outline-variant bg-surface-container">
-              {"cover" in study && typeof study.cover === "string" ? (
-                // eslint-disable-next-line @next/next/no-img-element -- Preserve the original artwork.
-                <img src={study.cover} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-[1.03]" />
-              ) : (
-                <div aria-hidden="true" className="flex h-full flex-col justify-center gap-3 bg-[#172d28] p-5 text-[#f0f8ee] sm:p-8">
-                  <span className="font-headline text-2xl font-bold sm:text-4xl">SMVBasen</span>
-                  <span className="text-sm text-[#bce1ba]">Newsletter · Social · Blog</span>
-                </div>
-              )}
+              {/* eslint-disable-next-line @next/next/no-img-element -- Preserve the original artwork. */}
+              <img src={study.cover} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-[1.03]" />
             </div>
             <div className="mt-4 flex items-start justify-between gap-4">
               <div>

@@ -3,6 +3,7 @@ import article from "./smvbasen-article.json";
 export const smvbasen = {
   slug: "smvbasen-content-automation",
   project: "SMVBasen Content Automation",
+  cover: "/images/work/smvbasen-workflow.png",
   role: "AI Workflow Automation",
   title: article.title,
   description: "An n8n workflow that turns editorial briefs into newsletter drafts, social posts, and SEO articles, with review built into the handoff.",
