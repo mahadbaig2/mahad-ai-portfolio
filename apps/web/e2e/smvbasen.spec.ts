@@ -9,7 +9,7 @@ test("explores the read-only SMVBasen graph", async ({ page, browserName }, test
   await page.getByRole("link", { name: /SMVBasen Content Automation/ }).click();
   await expect(page).toHaveURL(/\/work\/smvbasen-content-automation$/);
   await expect(page).toHaveTitle(/SMVBasen: Engineering an Editorial Workflow/);
-  await expect(page.getByRole("img", { name: /Calculator, weekly planner/ })).toBeVisible();
+  await expect(page.getByText("Illustrative preview", { exact: true })).toHaveCount(0);
   await expect(page.locator(".published-case-study > h2").first()).toHaveText("Explore the workflow");
   await page.getByRole("link", { name: "Explore the workflow" }).click();
   const canvas = page.getByRole("region", { name: /Workflow canvas/ });
@@ -17,6 +17,7 @@ test("explores the read-only SMVBasen graph", async ({ page, browserName }, test
   const details = page.getByRole("complementary", { name: "Node details" });
   await expect(canvas.locator("[data-node-id]")).toHaveCount(149);
   await expect(canvas.locator("[data-edge-kind]")).toHaveCount(157);
+  expect(await canvas.locator("svg.lucide-globe").count()).toBeGreaterThan(0);
   for (const logo of ["supabase.svg", "gmail.png", "openai.svg", "cloudinary.svg"]) {
     const path = `/workflows/logos/${logo}`;
     expect(await canvas.locator(`image[href="${path}"]`).count()).toBeGreaterThan(0);
