@@ -71,3 +71,17 @@ An intentionally over-engineered portfolio site and demonstrable AI system ("Tal
    pnpm typecheck
    pnpm test
    ```
+
+### SMVBasen case study preview
+
+The static route is `/work/smvbasen-content-automation`. The browser fetches
+`apps/web/public/workflows/smvbasen.json` on this route. Regenerate it from a
+private n8n export stored outside the repository:
+
+```sh
+python scripts/convert-smvbasen-workflow.py "/outside/repository/Newsletter Campaign Sender.json"
+```
+
+The converter validates the graph and writes only display data. Review new node
+labels before adding them to its public label allowlist. Keep the raw export
+outside the repository and out of the site's build inputs.

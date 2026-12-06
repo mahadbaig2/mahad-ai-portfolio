@@ -20,12 +20,12 @@ test("home shows the portfolio and primary navigation", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("Work lists the four published case studies and Playground lists the other projects", async ({ page }) => {
+test("Work lists the published case studies and Playground lists the other projects", async ({ page }) => {
   await page.goto("/work");
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { name: "Selected work", level: 1 })).toBeVisible();
-  await expect(main.locator("article")).toHaveCount(4);
-  for (const title of ["Alder Legal", "Busyfile", "LISPINE", "Aurus Books"]) {
+  await expect(main.locator("article")).toHaveCount(5);
+  for (const title of ["Alder Legal", "Busyfile", "LISPINE", "Aurus Books", "SMVBasen Content Automation"]) {
     await expect(main.getByRole("heading", { name: title, exact: true })).toBeVisible();
   }
   await main.getByRole("link", { name: "Browse projects and experiments" }).click();
@@ -62,7 +62,7 @@ test("Alder Legal includes the complete article, source, and contents links", as
   await expect(page.getByRole("heading", { name: "Final thoughts" })).toBeInViewport();
   await expect(page.getByText(/person’s entire historical WhatsApp archive/)).toBeVisible();
   const related = page.getByRole("region", { name: "Other case studies" });
-  await expect(related.getByRole("link")).toHaveCount(3);
+  await expect(related.getByRole("link")).toHaveCount(4);
   await expect(related.getByRole("link", { name: /Alder Legal/ })).toHaveCount(0);
   await related.getByRole("link", { name: /Busyfile/ }).click();
   await expect(page).toHaveURL(/\/work\/busyfile$/);

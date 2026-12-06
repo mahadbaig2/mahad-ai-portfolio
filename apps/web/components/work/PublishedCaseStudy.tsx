@@ -1,9 +1,19 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { CaseStudyShelf } from "@/components/work/CaseStudyShelf";
-import type caseStudies from "@/content/medium-case-studies.json";
+import type { ReactNode } from "react";
 
-export function PublishedCaseStudy({ study }: { study: (typeof caseStudies)[number] }) {
+type Study = {
+  slug: string;
+  role: string;
+  title: string;
+  headings: { id: string; title: string }[];
+  published?: string;
+  sourceUrl?: string;
+  html?: string;
+};
+
+export function PublishedCaseStudy({ study, children }: { study: Study; children?: ReactNode }) {
   return (
     <div className="mx-auto max-w-6xl px-6 py-10 sm:px-8 sm:py-16">
       <Link href="/work" className="inline-flex items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline">
@@ -17,12 +27,12 @@ export function PublishedCaseStudy({ study }: { study: (typeof caseStudies)[numb
           </h1>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-on-surface-variant">
             <span>Mirza Mahad Baig</span>
-            <time dateTime={new Date(study.published).toISOString()}>
+            {study.published && <time dateTime={new Date(study.published).toISOString()}>
               {new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(new Date(study.published))}
-            </time>
-            <a href={study.sourceUrl} className="inline-flex items-center gap-1 text-primary underline underline-offset-4">
+            </time>}
+            {study.sourceUrl && <a href={study.sourceUrl} className="inline-flex items-center gap-1 text-primary underline underline-offset-4">
               Original on Medium <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-            </a>
+            </a>}
           </div>
         </header>
         <div className="grid items-start gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
@@ -37,14 +47,18 @@ export function PublishedCaseStudy({ study }: { study: (typeof caseStudies)[numb
             </ul>
           </nav>
           {/* This markup is a checked-in snapshot with allowlisted tags and attributes. */}
-          <div className="published-case-study min-w-0" dangerouslySetInnerHTML={{ __html: study.html }} />
+          {children ? (
+            <div className="published-case-study min-w-0">{children}</div>
+          ) : (
+            <div className="published-case-study min-w-0" dangerouslySetInnerHTML={{ __html: study.html ?? "" }} />
+          )}
         </div>
       </article>
       <section aria-labelledby="other-case-studies" className="mt-16 border-t border-outline-variant pt-8 sm:mt-20">
         <h2 id="other-case-studies" className="mb-6 font-headline text-2xl font-bold text-primary sm:text-3xl">
           Other case studies
         </h2>
-        <CaseStudyShelf excludeSlug={study.slug} />
+        <CaseStudyShelf includeSmvbasen excludeSlug={study.slug} />
       </section>
     </div>
   );
