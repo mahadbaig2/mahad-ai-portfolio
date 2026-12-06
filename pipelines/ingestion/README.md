@@ -11,11 +11,13 @@ Deterministic and idempotent extraction, normalization, chunking, and vector emb
 
 ### Published Medium case studies
 
-The Work pages and the RAG index share the published article snapshot in
+The Work pages and the RAG index share the Medium article snapshot in
 `apps/web/content/medium-case-studies.json`. It includes the original article
 text, headings, captions, artwork URLs, and Medium source links. The ingestion
 pipeline indexes the text and captions with their heading context and links
-citations to the corresponding portfolio page.
+citations to the corresponding portfolio page. The native SMVBasen article is
+loaded from `apps/web/content/smvbasen-article.json` by both the site and the
+same incremental ingestion path.
 
 Run the **Refresh External RAG Sources** GitHub workflow with
 `case_studies_only` enabled to publish just these documents to the existing

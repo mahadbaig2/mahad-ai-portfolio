@@ -12,6 +12,7 @@ PROJECT_ALIAS_MAP: dict[str, str] = {
     "evzino": "evzino",
     "marketing os": "marketing-os",
     "freqtrade": "freqtrade",
+    "smvbasen": "smvbasen-content-automation",
     "alder legal": "alder-legal",
     "sak_os": "alder-legal",
     "cardioscan": "cardioscan-ai",

@@ -262,7 +262,7 @@ async def test_published_case_studies_are_retrievable_with_portfolio_citations(s
 
     documents = load_published_case_studies()
     assert {doc.slug for doc in documents} == {
-        "alder-legal", "busyfile", "lispine-healthcare-website", "aurus-books",
+        "alder-legal", "busyfile", "lispine-healthcare-website", "aurus-books", "smvbasen-content-automation",
     }
 
     synchronizer = sync_environment["synchronizer"]
@@ -287,3 +287,12 @@ async def test_published_case_studies_are_retrievable_with_portfolio_citations(s
     )
     assert len(archive_query.citations) == 1
     assert "entire historical WhatsApp archive" in archive_query.citations[0].content
+
+
+    smvbasen_query = await lexical.retrieve(
+        "Which lead form does SMVBasen use for its blog?",
+        project_slug="smvbasen-content-automation",
+    )
+    assert smvbasen_query.citations
+    assert smvbasen_query.citations[0].canonical_url == "/work/smvbasen-content-automation"
+    assert any("custom form link" in chunk.content for chunk in smvbasen_query.citations)

@@ -8,8 +8,9 @@ test("explores the read-only SMVBasen graph", async ({ page, browserName }, test
   await page.goto("/work");
   await page.getByRole("link", { name: /SMVBasen Content Automation/ }).click();
   await expect(page).toHaveURL(/\/work\/smvbasen-content-automation$/);
-  await expect(page).toHaveTitle(/SMVBasen: Engineering an Editorial Workflow/);
+  await expect(page).toHaveTitle(/Building a Content Automation in n8n for SMVBasen/);
   await expect(page.getByText("Illustrative preview", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "What it changed for SMVBasen" })).toBeVisible();
   await expect(page.locator(".published-case-study > h2").first()).toHaveText("Explore the workflow");
   await page.getByRole("link", { name: "Explore the workflow" }).click();
   const canvas = page.getByRole("region", { name: /Workflow canvas/ });
@@ -21,7 +22,7 @@ test("explores the read-only SMVBasen graph", async ({ page, browserName }, test
   for (const logo of ["supabase.svg", "gmail.png", "openai.svg", "cloudinary.svg"]) {
     const path = `/workflows/logos/${logo}`;
     expect(await canvas.locator(`image[href="${path}"]`).count()).toBeGreaterThan(0);
-    expect((await page.request.get(path)).ok()).toBe(true);
+    expect(await page.evaluate(async (url) => (await fetch(url)).ok, path)).toBe(true);
   }
   await expect(canvas.locator('[data-edge-kind="ai_languageModel"], [data-edge-kind="ai_outputParser"]')).toHaveCount(30);
   await canvas.getByRole("button", { name: "Email Automation Form" }).click();

@@ -1,0 +1,61 @@
+{
+  "title": "Building a Content Automation in n8n for SMVBasen",
+  "intro": "I designed and built three editorial workflows for SMVBasen, covering newsletter drafting, social content, and WordPress articles. Each workflow takes a brief through content creation and into the client’s review or publishing process.",
+  "sections": [
+    {
+      "id": "the-starting-point",
+      "title": "The starting point",
+      "paragraphs": [
+        "I built this automation for **SMVBasen**, a company that serves Danish entrepreneurs and small-business owners. The project covered three kinds of content the company publishes: newsletters, social posts, and blog articles. Each needed its own voice, supporting assets, and editorial decisions.",
+        "A topic like calculating your real hourly rate illustrates the difference. In a newsletter, it can become a practical exercise for the reader. In a founder’s LinkedIn post, it can start with a personal observation about pricing. In a blog article, it can become a guide with a resource readers can use. I designed a separate n8n workflow for each format so the person starting a draft could supply the details that mattered for that piece.",
+        "Over the course of the project, I worked through what each workflow needed to carry from the initial brief to the final handoff. For newsletters, that meant keeping track of the draft through revisions and approval. For social, it meant pairing the right voice and image with the right Buffer channel. For articles, it meant bringing the copy, featured image, and lead form together for WordPress."
+      ]
+    },
+    {
+      "id": "the-newsletter-workflow",
+      "title": "The newsletter workflow",
+      "paragraphs": [
+        "The newsletter starts with a topic and optional audience, tone, and context. I kept the form short because the person submitting it should be able to describe the idea in a few lines. The workflow supplies the recurring brand context and uses defaults when the audience or tone is left blank.",
+        "I chose to generate the newsletter as structured fields: subject, preheader, introduction, body, and call to action, with separate headings where needed. That lets the workflow store the draft in Supabase and assemble a consistent review email. It also gives the reviewer specific parts to comment on. A request to tighten the subject line or remove a section can be expressed against a recognizable draft.",
+        "The review happens through Gmail. The reviewer can approve the draft or leave feedback, which starts a revision against the same Supabase record. I bounded the number of revision rounds and added a manual handoff at the end. That gives the editor a clear way to take over when the changes need more judgment.",
+        "The endpoint is editorial sign-off. Approval updates the newsletter record in Supabase. The decision to send it to subscribers remains with the team."
+      ]
+    },
+    {
+      "id": "the-social-workflow",
+      "title": "The social workflow",
+      "paragraphs": [
+        "Social content needed a different starting point. The user provides a goal and theme, then chooses a personal post, a company post, or both. I added a lookup for examples that meet a performance threshold so the strategy step can consider what has already worked before selecting an angle.",
+        "I separated the choice of angle from the writing. The same idea can work for Claus and for SMVBasen, but the reason someone would keep reading is different. For Claus, I supplied examples of his writing and directed the workflow toward a personal, story-led post. For SMVBasen, the workflow develops a more direct explanation of a business problem and what the reader can do about it. This lets the team reuse the idea without flattening the two voices into the same caption.",
+        "I also gave the workflow two ways to handle images. Someone with an existing photo can supply it. When an image is generated, the personal branch can use a reference photo of Claus, while the company branch creates a visual around the post’s business theme. Cloudinary gives the workflow a place to host those assets for the next step.",
+        "The workflow stores the caption and image reference in Supabase and is configured to create Buffer drafts for personal LinkedIn, company LinkedIn, and company Facebook. Buffer is where the team can look at copy and image together before deciding when to publish."
+      ]
+    },
+    {
+      "id": "the-blog-workflow",
+      "title": "The blog workflow",
+      "paragraphs": [
+        "The blog workflow brings together the most pieces. It needs an article, a featured image, and, when the article offers a resource, a form that gives the reader access to it. I made the lead form part of the brief because its place in the article depends on what the reader is learning. A tool for calculating your hourly rate makes sense at the point where the reader is ready to try the calculation.",
+        "The flow can upload a resource to Cloudinary and send its link to the editor to add to ActiveCampaign. That step stays with the editor, who knows which form should offer the resource. The workflow can then use an existing ActiveCampaign form or accept a custom form link. For the featured image, the editor can supply a file or request a generated visual.",
+        "Once the image and form are chosen, the writing step has enough context to produce an SEO title and an HTML article that incorporates both. Gmail handles editorial feedback, and the intended destination is a WordPress draft, where the article can be checked in the context of the site before it goes live."
+      ]
+    },
+    {
+      "id": "why-i-built-it-this-way",
+      "title": "Why I built it this way",
+      "paragraphs": [
+        "Over the course of the project, the most consequential decisions were about what to pass from one step to the next. A newsletter revision needs a clear draft record. A Buffer draft needs the right combination of caption, image, and channel. A WordPress article needs the approved copy, the selected featured image, and the right lead form. Each handoff has to carry enough information for the next person or system to act on it.",
+        "That is where n8n was a useful fit. I could put form submissions, AI calls, data writes, review decisions, and destination requests into the same workflow and see how they depended on one another. I used AI for work that calls for interpretation, such as finding an angle, matching a voice, or revising copy. I used forms, branches, and database records for decisions the workflow needs to handle consistently."
+      ]
+    },
+    {
+      "id": "what-it-changed-for-smvbasen",
+      "title": "What it changed for SMVBasen",
+      "paragraphs": [
+        "The project gave SMVBasen a repeatable way to start and prepare content across three channels. Brand guidance and writing examples became part of the workflow, so a new brief could build on them. Drafts and assets had defined places to go, and the reviewer had a specific decision to make at each handoff.",
+        "The newsletter workflow put feedback into the drafting process. The social workflow gave the founder and company distinct voices while letting them work from the same underlying idea. The blog workflow brought the article, image, and lead capture together before the final publishing decision. Across all three, the team had a clearer path from an editorial idea to something they could review and use.",
+        "The design principle I took from this project was to start with who needs to do what after the draft exists. For SMVBasen, that meant giving each format its own route through review and its own destination. Those decisions shaped the automation as much as the writing prompts did."
+      ]
+    }
+  ]
+}

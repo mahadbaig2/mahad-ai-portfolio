@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       case_studies_only:
-        description: "Index only the four published portfolio case studies"
+        description: "Index only the published portfolio case studies"
         required: false
         type: boolean
         default: false

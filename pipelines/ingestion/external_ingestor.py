@@ -292,6 +292,45 @@ _CASE_STUDIES_PATH = (
 )
 
 
+_SMVBASEN_ARTICLE_PATH = _CASE_STUDIES_PATH.with_name("smvbasen-article.json")
+_SMVBASEN_SLUG = "smvbasen-content-automation"
+
+
+def _load_smvbasen_case_study() -> NormalizedDocument:
+    article = json.loads(_SMVBASEN_ARTICLE_PATH.read_text(encoding="utf-8"))
+    title = article["title"]
+    sections = [
+        DocumentSection(
+            heading=title,
+            heading_level=1,
+            heading_path=[title],
+            content=article["intro"],
+            section_type=SectionType.PROSE,
+        )
+    ]
+    for section in article["sections"]:
+        heading = section["title"]
+        sections.extend(
+            DocumentSection(
+                heading=heading,
+                heading_level=2,
+                heading_path=[title, heading],
+                content=paragraph.replace("**", ""),
+                section_type=SectionType.PROSE,
+            )
+            for paragraph in [heading, *section["paragraphs"]]
+        )
+    document = _make_doc(
+        source_id=f"portfolio_case_study_{_SMVBASEN_SLUG}",
+        title=title,
+        canonical_url=f"/work/{_SMVBASEN_SLUG}",
+        sections=sections,
+        source_type="portfolio_case_study",
+        label="Published case studies",
+    )
+    return document.model_copy(update={"document_type": "caseStudy", "slug": _SMVBASEN_SLUG})
+
+
 def load_published_case_studies() -> list[NormalizedDocument]:
     """Read the same complete article bodies served by the Work pages."""
     studies = json.loads(_CASE_STUDIES_PATH.read_text(encoding="utf-8"))
@@ -341,7 +380,7 @@ def load_published_case_studies() -> list[NormalizedDocument]:
             "slug": slug,
             "content_hash": _content_hash(document.sanity_id, f"{canonical_url}\n{document.raw_text}"),
         }))
-    return documents
+    return [*documents, _load_smvbasen_case_study()]
 
 
 def _fetch_medium_rss(
@@ -547,7 +586,11 @@ class ExternalIngestor:
 
         source_list = sources or EXTERNAL_SOURCES
         all_docs = load_published_case_studies() if sources is None else []
-        published_paths = {urlsplit(doc.metadata["original_url"]).path for doc in all_docs}
+        published_paths = {
+            urlsplit(url).path
+            for doc in all_docs
+            if (url := doc.metadata.get("original_url"))
+        }
 
         for source in source_list:
             stype = source.get("type", "")

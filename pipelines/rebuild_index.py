@@ -143,7 +143,7 @@ async def main() -> None:
     )
     incremental.add_argument(
         "--case-studies-only", action="store_true",
-        help="Index the four portfolio case studies incrementally",
+        help="Index the portfolio case studies incrementally",
     )
     args = parser.parse_args()
     incremental_only = args.external_only or args.case_studies_only
