@@ -125,28 +125,16 @@ export default async function AboutPage() {
             <div className="lg:col-span-5 flex flex-col border-2 border-primary bg-surface-container-low p-3 stamp-shadow-sm">
               <div className="relative overflow-hidden bg-surface-dim border border-primary aspect-[4/5] w-full">
                 <Image
-                  src="/images/travel/travel-hero-motorcycle.png"
-                  alt="Mirza Mahad Baig with motorcycle on high-altitude touring expedition"
+                  src="/images/about/mahad-kiet.webp"
+                  alt="Mirza Mahad Baig in front of the KIET Batch 2022 signing-off banner"
                   fill
-                  className="object-cover grayscale contrast-125 hover:grayscale-0 transition-all duration-500"
+                  className="object-cover object-[center_42%]"
                   sizes="(max-width: 1024px) 100vw, 40vw"
                 />
-                <div className="absolute top-2 right-2 bg-primary text-on-primary font-mono text-[10px] font-bold px-2 py-0.5">
-                  36.8522° N, 75.4312° E
-                </div>
-                <div className="absolute bottom-2 left-2 bg-surface border border-primary font-mono text-[10px] font-bold text-primary px-2 py-0.5">
-                  ALT: 4,693 METERS
-                </div>
               </div>
-              <div className="mt-3 p-3 bg-surface border-t border-outline-variant font-mono text-xs flex flex-col gap-1">
-                <div className="flex justify-between items-center text-primary font-bold">
-                  <span>FIG. 01 — EXPEDITIONARY FIELD NOTE</span>
-                  <span className="text-secondary">VERIFIED</span>
-                </div>
-                <p className="font-sans text-[11px] leading-tight text-on-surface-variant">
-                  Rode to Khunjerab Pass, one of the world’s highest paved international border crossings, on my motorcycle. Unforgiving altitude, cold starts, and zero cell service.
-                </p>
-              </div>
+              <p className="mt-3 border-t border-outline-variant bg-surface p-3 text-sm text-on-surface-variant">
+                KIET Batch 2022 signing-off.
+              </p>
             </div>
           </div>
         </section>
