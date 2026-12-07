@@ -134,11 +134,11 @@ export default async function HomePage() {
             <div className="border-2 border-primary bg-surface-container-lowest p-3 stamp-shadow">
               <div className="relative w-full aspect-[4/3] overflow-hidden border border-primary mb-3 bg-surface-dim">
                 <Image
-                  src="/images/travel/travel-hero-motorcycle.png"
-                  alt="Mirza Mahad Baig on motorcycle tour in Karakoram mountains"
+                  src="/images/home/mahad-motorcycle.webp"
+                  alt="Mirza Mahad Baig beside a packed Yamaha motorcycle in the snowy Karakoram mountains"
                   fill
                   priority
-                  className="object-cover object-center grayscale contrast-125 hover:grayscale-0 transition-all duration-500"
+                  className="object-cover object-[center_30%]"
                   sizes="(max-width: 1024px) 100vw, 40vw"
                 />
                 <div className="absolute top-2 left-2 px-2 py-0.5 bg-primary text-on-primary font-mono text-[10px] font-bold">
