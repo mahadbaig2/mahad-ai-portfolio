@@ -5,17 +5,20 @@ const localAlbums: Record<string, { folder: string; photos: [string, string][] }
   "the-road-to-khunjerab": {
     folder: "khunjerab",
     photos: [
-      ["border", "A rider beneath the Pakistani flag at the Khunjerab border gate"],
-      ["babusar-top", "A rider with a helmet beside the Babusar Top sign"],
-      ["motorcycle-stop", "Motorcycles parked beside a mountain valley"],
-      ["mountain-ride", "A view of the mountain road from behind another rider"],
-      ["valley-road", "A figure on an empty road through a rocky valley"],
-      ["mountain-pass", "A motorcyclist paused on a mountain road"],
-      ["portrait", "Portrait of a man in a feathered cap against a stone wall"],
-      ["rider", "A rider sitting on a motorcycle beside a rocky slope"],
-      ["mirror", "A rider reflected in a motorcycle mirror"],
-      ["valley", "A road beneath mountain slopes and a line of trees"],
-      ["helmet", "A motorcycle helmet beneath the clouds"],
+      ["lulusar-motorcycle", "Mahad with his loaded Yamaha beside Lulusar Lake"],
+      ["lulusar-lake", "Blue water and bare slopes at Lulusar Lake beyond Naran"],
+      ["babusar-road", "The curving road down from Babusar Top"],
+      ["river-stop", "Mahad beside his Yamaha at a roadside stop above turquoise water"],
+      ["evening-stop", "Mahad in his riding jacket at an evening stop in the valley"],
+      ["nanga-parbat-viewpoint", "A Nanga Parbat viewpoint sign with snow-covered mountains behind it"],
+      ["rakaposhi-valley", "Snow-covered mountains above a green valley on the approach to Hunza"],
+      ["karakoram-highway", "The Karakoram Highway winding past a green valley and rocky slopes"],
+      ["rakaposhi-overlook", "Mahad looking out toward Rakaposhi from a mountain overlook"],
+      ["hunza-river", "A glimpse of the turquoise Hunza River through trees"],
+      ["passu-cones", "The jagged Passu Cones rising above a wide gravel valley"],
+      ["hunza-rooftops", "Stone rooftops below wooded slopes in Hunza"],
+      ["hunza-terrace", "Mahad standing on a stone terrace overlooking a valley in Hunza"],
+      ["khunjerab-gate", "Mahad at the border gate beneath snow-covered mountains at Khunjerab Pass"],
     ],
   },
   "islamabad-trails": {
@@ -31,27 +34,24 @@ const localAlbums: Record<string, { folder: string; photos: [string, string][] }
   },
 };
 
-type TravelPhoto = { src: string; alt: string; width?: number; height?: number };
+type TravelPhoto = { src: string; alt: string };
 
 export function travelPhotos(journey: CmsTravelJourney): TravelPhoto[] {
   const photos = new Map<string, TravelPhoto>();
   for (const image of [journey.heroImage, ...(journey.gallery ?? [])]) {
     const src = urlForImage(image)?.width(1600).url();
     if (!src) continue;
-    const dimensions = image.asset?._ref?.match(/-(\d+)x(\d+)-/);
     photos.set(src, {
       src,
       alt: image.alt || journey.title,
-      width: dimensions ? Number(dimensions[1]) : undefined,
-      height: dimensions ? Number(dimensions[2]) : undefined,
     });
   }
   const album = localAlbums[journey.slug];
-  if (!photos.size && album) {
-    album.photos.forEach(([name, alt]) => {
-      const src = `/images/travel/${album.folder}/${name}.webp`;
-      photos.set(src, { src, alt, width: 1080, height: album.folder === "islamabad" ? 1440 : ["babusar-top", "valley-road"].includes(name) ? 1439 : 1438 });
-    });
+  if (album && (!photos.size || journey.slug === "the-road-to-khunjerab")) {
+    return album.photos.map(([name, alt]) => ({
+      src: `/images/travel/${album.folder}/${name}.webp`,
+      alt,
+    }));
   }
   return [...photos.values()];
 }

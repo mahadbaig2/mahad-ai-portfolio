@@ -43,14 +43,27 @@ export default async function TravelDetailPage({ params }: { params: Promise<{ s
         )}
       </header>
       {photos.length > 0 && (
-        <section aria-label={`Photos from ${journey.title}`} className="grid items-start gap-4 sm:grid-cols-2 sm:gap-6">
-          {photos.map((photo) => (
-            <Image key={photo.src} src={photo.src} alt={photo.alt}
-              width={photo.width ?? 1600} height={photo.height ?? 1067}
-              sizes="(max-width: 640px) 100vw, 50vw"
-              className="h-auto w-full border border-outline-variant"
-            />
-          ))}
+        <section
+          aria-label={`Photos from ${journey.title}`}
+          tabIndex={0}
+          className="overflow-x-auto pb-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+        >
+          <div className="grid w-max grid-flow-col-dense auto-cols-[clamp(9rem,22vw,17rem)] grid-rows-[repeat(2,clamp(7rem,17vw,12.5rem))] gap-2 sm:gap-3">
+            {photos.map((photo, index) => (
+              <div
+                key={photo.src}
+                className={`relative overflow-hidden border border-outline-variant bg-surface-container-low ${index % 5 === 0 ? "row-span-2" : index % 5 === 3 ? "col-span-2" : ""}`}
+              >
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  fill
+                  sizes={index % 5 === 3 ? "(max-width: 640px) 18rem, 34rem" : "(max-width: 640px) 9rem, 17rem"}
+                  className="object-cover"
+                />
+              </div>
+            ))}
+          </div>
         </section>
       )}
     </article>

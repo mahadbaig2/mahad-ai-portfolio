@@ -459,7 +459,7 @@ export const DEFAULT_TRAVEL_JOURNEYS: CmsTravelJourney[] = [
     slug: 'the-road-to-khunjerab',
     subtitle: 'N-35 Karakoram Highway to the Pakistan-China Border',
     summary:
-      'I rode north by motorcycle, stopping at Babusar Top and continuing along the Karakoram Highway to Khunjerab Pass on the Pakistan–China border.',
+      'I rode north by motorcycle through Naran and Babusar Top to Hunza and Khunjerab Pass. The trip took in Nanga Parbat, Rakaposhi, and the Passu Cones along the way.',
     featured: true,
     featuredRank: 1,
     journeyStatus: 'completed',
