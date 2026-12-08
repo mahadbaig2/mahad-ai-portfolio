@@ -9,7 +9,7 @@ import {
   Database,
   ShieldCheck,
   Compass,
-  FileText,
+  FileDown,
   Code2,
 } from "lucide-react";
 import {
@@ -26,6 +26,12 @@ export default async function HomePage() {
   ]);
 
   const recentArticles = articles.slice(0, 3);
+  const heroLinks = [
+    { label: "GitHub", href: siteSettings.githubUrl, logo: "/images/brands/github.svg" },
+    { label: siteSettings.resumePdfUrl ? "Download résumé" : "Request résumé", href: siteSettings.resumePdfUrl || "/contact" },
+    { label: "LinkedIn", href: siteSettings.linkedinUrl, logo: "/images/brands/linkedin.svg" },
+    { label: "Medium", href: siteSettings.mediumUrl, logo: "/images/brands/medium.svg" },
+  ];
 
   return (
     <div className="w-full bg-background text-on-surface">
@@ -81,41 +87,24 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              {/* Secondary Monospace Technical Links */}
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-6 border-t border-outline-variant font-mono text-xs">
-                <a
-                  href={siteSettings.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-tertiary-container transition-colors flex items-center gap-1 font-semibold"
-                >
-                  <span>→ [GITHUB]</span>
-                </a>
-                <span className="text-outline-variant">·</span>
-                <Link
-                  href={siteSettings.resumePdfUrl || "/contact"}
-                  className="hover:text-tertiary-container transition-colors flex items-center gap-1 font-semibold"
-                >
-                  <span>→ [DOWNLOAD_RÉSUMÉ]</span>
-                </Link>
-                <span className="text-outline-variant">·</span>
-                <a
-                  href={siteSettings.linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-tertiary-container transition-colors flex items-center gap-1 font-semibold"
-                >
-                  <span>→ [LINKEDIN]</span>
-                </a>
-                <span className="text-outline-variant">·</span>
-                <a
-                  href={siteSettings.mediumUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-tertiary-container transition-colors flex items-center gap-1 font-semibold"
-                >
-                  <span>→ [MEDIUM]</span>
-                </a>
+              <div className="flex flex-wrap items-center gap-2 border-t border-outline-variant pt-5">
+                {heroLinks.map(({ label, href, logo }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    aria-label={label}
+                    title={label}
+                    target={logo ? "_blank" : undefined}
+                    rel={logo ? "noopener noreferrer" : undefined}
+                    className="grid size-11 place-items-center rounded-sm border border-outline-variant bg-surface-container-lowest text-primary transition-colors hover:border-primary hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  >
+                    {logo ? (
+                      <Image src={logo} alt="" width={20} height={20} className="dark:invert" />
+                    ) : (
+                      <FileDown className="size-5" aria-hidden="true" />
+                    )}
+                  </a>
+                ))}
               </div>
             </div>
 
