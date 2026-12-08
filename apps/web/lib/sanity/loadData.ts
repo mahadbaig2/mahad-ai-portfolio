@@ -474,9 +474,19 @@ export const DEFAULT_TRAVEL_JOURNEYS: CmsTravelJourney[] = [
       'Traversing the Karakoram Highway (N-35) through northern valleys to the highest paved border crossing in the world.',
   },
   {
+    title: 'Skardu',
+    slug: 'skardu',
+    summary: 'I travelled to Skardu in October 2025. These photos follow the valley roads past waterfalls and still lakes, then up into the snow.',
+    destination: 'Skardu',
+    region: 'Gilgit-Baltistan',
+    country: 'Pakistan',
+    yearLabel: '2025',
+    journeyStatus: 'completed',
+  },
+  {
     title: 'Scuba Diving',
     slug: 'scuba-diving',
-    summary: 'A few frames from a scuba outing, from laying out the gear on the rocky shore to the first view beneath the surface.',
+    summary: 'We laid out our gear on the rocky shore, then got ready to dive from the boat. The gallery follows the outing from the shore to the view below the surface.',
     journeyStatus: 'completed',
   },
   {

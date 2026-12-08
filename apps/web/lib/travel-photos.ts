@@ -21,12 +21,28 @@ const localAlbums: Record<string, { folder: string; photos: [string, string][] }
       ["khunjerab-gate", "Mahad at the border gate beneath snow-covered mountains at Khunjerab Pass"],
     ],
   },
+  "skardu": {
+    folder: "skardu",
+    photos: [
+      ["mountain-meadow", "Mahad standing in a meadow below snow-dusted mountains"],
+      ["valley-road", "A paved road winding between steep valley walls"],
+      ["waterfall", "A waterfall fanning across a dark rock face"],
+      ["lake-reflection", "A still lake reflecting the mountain slopes and clouds"],
+      ["rocky-stream", "Mahad sitting on a boulder in a rocky streambed"],
+      ["mountain-switchbacks", "Switchbacks tracing the slopes of a broad mountain valley"],
+      ["boats-on-the-lake", "Boats moored on a lake below a cloudy mountain ridge"],
+      ["valley-at-dusk", "Mahad looking out across a broad valley at dusk"],
+      ["snowfield", "Mahad standing in an open snowfield"],
+      ["snowy-ridges", "Dark ridgelines cutting through the snow on a mountain face"],
+    ],
+  },
   "scuba-diving": {
     folder: "scuba-diving",
     photos: [
-      ["underwater", "Mahad underwater in a dive mask with bubbles rising above him"],
-      ["gear-on-shore", "Dive gear laid out on the rocky shore"],
-      ["getting-ready", "Mahad adjusting his dive mask at the edge of the boat"],
+      ["gear-on-shore", "Dive bags and orange flotation gear on the rocky shore"],
+      ["getting-ready", "Divers getting ready at the edge of the boat"],
+      ["on-the-boat", "Mahad and fellow divers on the boat"],
+      ["underwater", "Two scuba divers below the surface"],
     ],
   },
   "islamabad-trails": {
