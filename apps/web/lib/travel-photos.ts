@@ -21,6 +21,14 @@ const localAlbums: Record<string, { folder: string; photos: [string, string][] }
       ["khunjerab-gate", "Mahad at the border gate beneath snow-covered mountains at Khunjerab Pass"],
     ],
   },
+  "scuba-diving": {
+    folder: "scuba-diving",
+    photos: [
+      ["underwater", "Mahad underwater in a dive mask with bubbles rising above him"],
+      ["gear-on-shore", "Dive gear laid out on the rocky shore"],
+      ["getting-ready", "Mahad adjusting his dive mask at the edge of the boat"],
+    ],
+  },
   "islamabad-trails": {
     folder: "islamabad",
     photos: [

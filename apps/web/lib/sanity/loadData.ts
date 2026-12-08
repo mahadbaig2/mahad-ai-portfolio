@@ -474,6 +474,12 @@ export const DEFAULT_TRAVEL_JOURNEYS: CmsTravelJourney[] = [
       'Traversing the Karakoram Highway (N-35) through northern valleys to the highest paved border crossing in the world.',
   },
   {
+    title: 'Scuba Diving',
+    slug: 'scuba-diving',
+    summary: 'A few frames from a scuba outing, from laying out the gear on the rocky shore to the first view beneath the surface.',
+    journeyStatus: 'completed',
+  },
+  {
     title: 'Islamabad Trails',
     slug: 'islamabad-trails',
     summary: 'A walk on the wooded trails above Islamabad, with views of the city through the trees.',
