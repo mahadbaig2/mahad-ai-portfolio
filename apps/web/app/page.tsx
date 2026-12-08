@@ -96,12 +96,12 @@ export default async function HomePage() {
                     title={label}
                     target={logo ? "_blank" : undefined}
                     rel={logo ? "noopener noreferrer" : undefined}
-                    className="grid size-11 place-items-center rounded-sm border border-outline-variant bg-surface-container-lowest text-primary transition-colors hover:border-primary hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                    className="grid size-11 place-items-center transition-opacity hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   >
                     {logo ? (
-                      <Image src={logo} alt="" width={20} height={20} className="dark:invert" />
+                      <Image src={logo} alt="" width={24} height={24} className="dark:brightness-125" />
                     ) : (
-                      <FileDown className="size-5" aria-hidden="true" />
+                      <FileDown className="size-6 text-[#b42318] dark:text-[#ff8075]" aria-hidden="true" />
                     )}
                   </a>
                 ))}
