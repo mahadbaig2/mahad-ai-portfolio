@@ -3,6 +3,7 @@
  * Milestones 11.1 - 11.3.
  */
 
+import { trackPortfolioEvent } from "@/lib/analytics";
 import {
   AssistantChatRequest,
   AssistantChatResponse,
@@ -57,6 +58,7 @@ export async function streamAssistantMessage(
   const url = `${baseUrl}/api/v1/assistant/chat/stream`;
 
   try {
+    trackPortfolioEvent("assistant_message_sent");
     const response = await fetch(url, {
       method: "POST",
       headers: {
@@ -117,6 +119,7 @@ export async function streamAssistantMessage(
           } else if (eventType === "token") {
             callbacks.onToken?.(parsed.delta || "");
           } else if (eventType === "done") {
+            trackPortfolioEvent("assistant_response_received");
             callbacks.onDone?.(parsed as AssistantChatResponse);
           } else if (eventType === "error") {
             callbacks.onError?.(parsed as { code: string; message: string });

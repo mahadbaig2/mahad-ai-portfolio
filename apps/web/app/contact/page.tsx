@@ -182,6 +182,7 @@ export default async function ContactPage() {
 
                   <a
                     href={ch.href}
+                    data-linkedin-contact={ch.href === siteSettings.linkedinUrl ? "" : undefined}
                     target={ch.href.startsWith("http") ? "_blank" : undefined}
                     rel={ch.href.startsWith("http") ? "noopener noreferrer" : undefined}
                     className="px-5 py-2.5 bg-primary text-on-primary font-mono text-xs font-bold uppercase flex items-center justify-between hover:bg-tertiary-container transition-colors tracking-wider stamp-shadow-sm"
@@ -216,6 +217,7 @@ export default async function ContactPage() {
               {siteSettings.resumePdfUrl ? (
                 <a
                   href={siteSettings.resumePdfUrl}
+                  data-resume-action="download"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-6 py-3 bg-tertiary-container text-on-tertiary font-bold uppercase flex items-center gap-2 stamp-shadow-sm hover:translate-x-[1px] hover:translate-y-[1px] transition-transform"
@@ -226,6 +228,7 @@ export default async function ContactPage() {
               ) : (
                 <a
                   href={`mailto:${siteSettings.email}?subject=Resume%20Request%20-%20Mirza%20Mahad%20Baig`}
+                  data-resume-action="request"
                   className="px-6 py-3 bg-primary text-on-primary font-bold uppercase flex items-center gap-2 stamp-shadow-sm hover:translate-x-[1px] hover:translate-y-[1px] transition-transform"
                 >
                   <Mail className="h-4 w-4" />

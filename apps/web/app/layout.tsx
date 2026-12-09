@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { Header } from "@/components/Header";
+import { PortfolioAnalytics } from "@/components/PortfolioAnalytics";
 import { Footer } from "@/components/Footer";
 import { AssistantWidgetProvider } from "@/components/assistant/AssistantWidgetContext";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
@@ -82,6 +83,7 @@ export default function RootLayout({
             style={{ display: "none", visibility: "hidden" }}
           />
         </noscript>
+        <PortfolioAnalytics />
         <AssistantWidgetProvider>
           <AnnouncementBar />
           <Header />

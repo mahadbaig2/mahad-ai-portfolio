@@ -89,9 +89,11 @@ export default async function HomePage() {
 
               <div className="flex flex-wrap items-center gap-2 border-t border-outline-variant pt-5">
                 {heroLinks.map(({ label, href, logo }) => (
-                  <a
+                  <Link
                     key={label}
                     href={href}
+                    data-resume-action={logo ? undefined : siteSettings.resumePdfUrl ? "download" : "request"}
+                    data-linkedin-contact={label === "LinkedIn" ? "" : undefined}
                     aria-label={label}
                     title={label}
                     target={logo ? "_blank" : undefined}
@@ -103,7 +105,7 @@ export default async function HomePage() {
                     ) : (
                       <FileDown className="size-6 text-[#b42318] dark:text-[#ff8075]" aria-hidden="true" />
                     )}
-                  </a>
+                  </Link>
                 ))}
               </div>
             </div>
